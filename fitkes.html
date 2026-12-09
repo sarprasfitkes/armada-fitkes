@@ -1,2064 +1,730 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIM-SARPRAS | Sistem Informasi Sarana & Prasarana</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMADA-FITKES UNJANI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{primary:{50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a'}}}}}
+</script>
+<style type="text/tailwindcss">
+.inp{@apply w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-primary-500 focus:outline-none}
+.lbl{@apply block text-xs font-bold text-slate-700 uppercase mb-1.5}
+.btn-x{@apply px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100}
+.th{@apply py-3.5 px-5 font-bold}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-primary-600 selection:text-white">
 
-    <!-- Toast Notification Container (Pengganti alert) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+<div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Navbar -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 md:h-20">
-                <!-- Logo -->
-                <a href="#" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-primary-500/30 group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-building-shield text-lg"></i>
-                    </div>
-                    <div>
-                        <span class="font-extrabold text-xl tracking-tight text-slate-900 block leading-none">SIM<span class="text-primary-600">SARPRAS</span></span>
-                        <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase">Manajemen Fasilitas</span>
-                    </div>
-                </a>
-
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-8">
-                    <a href="#beranda" class="text-sm font-semibold text-primary-600 transition-colors">Beranda</a>
-                    <a href="#fasilitas" class="text-sm font-medium text-slate-600 hover:text-primary-600 transition-colors">Jadwal Kendaraan</a>
-                    <a href="#inventaris" class="text-sm font-medium text-slate-600 hover:text-primary-600 transition-colors">Data Sopir</a>
-                    <a href="#laporan" class="text-sm font-medium text-slate-600 hover:text-primary-600 transition-colors">Laporan Kerusakan</a>
-                </nav>
-
-                <!-- CTA Buttons -->
-                <div class="hidden md:flex items-center gap-3">
-                    <button onclick="openModal('modalLapor')" class="px-4 py-2.5 text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Lapor Kerusakan
-                    </button>
-                    <button onclick="openAdminGuardedModal('modalPinjam')" class="px-5 py-2.5 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-sm shadow-primary-600/30 transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-calendar-check"></i> Ajukan Peminjaman
-                    </button>
-                    <button id="adminAuthBtnDesktop" onclick="handleAdminAuthClick()" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-user-shield text-primary-600"></i> <span>Login Admin</span>
-                    </button>
-                </div>
-
-                <!-- Mobile Menu Button -->
-                <button id="mobileMenuBtn" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-            </div>
+<!-- HEADER -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16 md:h-20">
+      <a href="#beranda" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-primary-500/30 group-hover:scale-105 transition-transform"><i class="fa-solid fa-truck-medical text-lg"></i></div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900 block leading-none">ARMADA<span class="text-primary-600">-FITKES</span></span>
+          <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase">UNJANI • Fakultas Ilmu Kesehatan</span>
         </div>
-
-        <!-- Mobile Dropdown Navigation -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-2 shadow-lg">
-            <a href="#beranda" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-primary-600 bg-primary-50">Beranda</a>
-            <a href="#fasilitas" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Jadwal Kendaraan</a>
-            <a href="#inventaris" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Data Sopir</a>
-            <a href="#laporan" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Laporan Kerusakan</a>
-            <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
-                <button onclick="openModal('modalLapor')" class="w-full py-2.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Lapor Rusak
-                </button>
-                <button onclick="openAdminGuardedModal('modalPinjam')" class="w-full py-2.5 text-xs font-semibold text-white bg-primary-600 rounded-xl text-center">
-                    <i class="fa-solid fa-calendar-check mr-1"></i> Pinjam Sarpras
-                </button>
-                <button id="adminAuthBtnMobile" onclick="handleAdminAuthClick()" class="col-span-2 w-full py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl text-center">
-                    <i class="fa-solid fa-user-shield text-primary-600 mr-1"></i> <span>Login Admin</span>
-            <!-- Banner Status Mode Admin (Muncul saat Admin berhasil login) -->
-    <div id="adminBanner" class="hidden bg-slate-900 text-white border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="font-semibold text-emerald-300">Mode Administrator Aktif</span>
-                <span class="text-slate-400 hidden sm:inline">• Anda dapat mengedit kendaraan, gambar, data sopir, status laporan, dan reset data.</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="resetAllSavedData()" class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 font-semibold transition-colors">
-                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset Data Awal
-                </button>
-                <button onclick="logoutAdmin()" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 font-semibold transition-colors">
-                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin
-                </button>
-            </div>
-        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#beranda" class="text-sm font-semibold text-primary-600">Beranda</a>
+        <a href="#fasilitas" class="text-sm font-medium text-slate-600 hover:text-primary-600">Jadwal Kendaraan</a>
+        <a href="#inventaris" class="text-sm font-medium text-slate-600 hover:text-primary-600">Data Sopir</a>
+        <a href="#laporan" class="text-sm font-medium text-slate-600 hover:text-primary-600">Laporan Kerusakan</a>
+      </nav>
+      <div class="hidden md:flex items-center gap-3">
+        <button onclick="openModal('modalLapor')" class="px-4 py-2.5 text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Lapor Kerusakan</button>
+        <button onclick="guarded('modalPinjam')" class="px-5 py-2.5 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-sm shadow-primary-600/30 flex items-center gap-2"><i class="fa-solid fa-calendar-check"></i> Jadwalkan Armada</button>
+        <button class="adminBtn px-4 py-2.5 text-sm font-semibold rounded-xl border flex items-center gap-2" onclick="handleAdminAuthClick()"></button>
+      </div>
+      <button id="mobileMenuBtn" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-bars text-xl"></i></button>
     </div>
-
-    <!-- HERO SLIDER SECTION -->
-    <section id="beranda" class="relative w-full overflow-hidden bg-slate-900 select-none">
-        <!-- Slides Container -->
-        <div id="heroSlider" class="relative w-full h-[520px] sm:h-[580px] lg:h-[640px]">
-            
-            <!-- Slide 1 -->
-            <div class="slide absolute inset-0 transition-opacity duration-700 ease-in-out opacity-100 z-10" data-index="0">
-                <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80" 
-                     onerror="this.src='https://placehold.co/1920x800/1e293b/ffffff?text=Gedung+Utama+%26+Ruang+Kelas+Modern'"
-                     alt="Gedung Utama dan Ruang Kelas" class="w-full h-full object-cover object-center scale-100 transition-transform duration-[6000ms]">
-                <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30"></div>
-                <div class="absolute inset-0 flex items-center">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <div class="max-w-2xl space-y-5">
-                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary-500/20 text-primary-300 border border-primary-400/30 backdrop-blur-sm">
-                                <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse"></span> Standar Nasional & Terintegrasi
-                            </span>
-                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                                Infrastruktur Modern untuk <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-cyan-300">Kualitas Unggul</span>
-                            </h1>
-                            <p class="text-sm sm:text-lg text-slate-300 leading-relaxed">
-                                Pengelolaan sarana dan prasarana berbasis digital yang transparan, akurat, dan responsif demi menunjang seluruh kegiatan operasional dan pembelajaran.
-                            </p>
-                            <div class="pt-2 flex flex-wrap gap-3">
-                                <a href="#fasilitas" class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-white font-semibold text-sm shadow-lg shadow-primary-600/30 transition-all flex items-center gap-2">
-                                    Jelajahi Fasilitas <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                                <button onclick="openAdminGuardedModal('modalPinjam')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm backdrop-blur-md border border-white/20 transition-all">
-                                    Cek Ketersediaan Ruang
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 2 -->
-            <div class="slide absolute inset-0 transition-opacity duration-700 ease-in-out opacity-0 z-0 pointer-events-none" data-index="1">
-                <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1920&q=80" 
-                     onerror="this.src='https://placehold.co/1920x800/0f172a/ffffff?text=Laboratorium+Komputer+%26+Riset'"
-                     alt="Laboratorium Teknologi" class="w-full h-full object-cover object-center">
-                <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30"></div>
-                <div class="absolute inset-0 flex items-center">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <div class="max-w-2xl space-y-5">
-                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 backdrop-blur-sm">
-                                <i class="fa-solid fa-microchip"></i> Fasilitas Riset & Praktikum
-                            </span>
-                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                                Laboratorium Terpadu & <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Perangkat Mutakhir</span>
-                            </h1>
-                            <p class="text-sm sm:text-lg text-slate-300 leading-relaxed">
-                                Dilengkapi peralatan praktikum berstandar industri, jaringan internet berkecepatan tinggi, serta pemeliharaan berkala yang terpantau secara real-time.
-                            </p>
-                            <div class="pt-2 flex flex-wrap gap-3">
-                                <a href="#inventaris" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2">
-                                    Lihat Data Inventaris <i class="fa-solid fa-list-check"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 3 -->
-            <div class="slide absolute inset-0 transition-opacity duration-700 ease-in-out opacity-0 z-0 pointer-events-none" data-index="2">
-                <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1920&q=80" 
-                     onerror="this.src='https://placehold.co/1920x800/1e1b4b/ffffff?text=Aula+Serbaguna+%26+Ruang+Konferensi'"
-                     alt="Aula dan Ruang Konferensi" class="w-full h-full object-cover object-center">
-                <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30"></div>
-                <div class="absolute inset-0 flex items-center">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <div class="max-w-2xl space-y-5">
-                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 backdrop-blur-sm">
-                                <i class="fa-solid fa-bolt"></i> Layanan Cepat & Tanggap
-                            </span>
-                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                                Peminjaman Ruang & <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">Pelaporan Instan</span>
-                            </h1>
-                            <p class="text-sm sm:text-lg text-slate-300 leading-relaxed">
-                                Ajukan peminjaman aula, kendaraan operasional, atau laporkan kendala fasilitas hanya dalam hitungan detik dari perangkat Anda.
-                            </p>
-                            <div class="pt-2 flex flex-wrap gap-3">
-                        <button onclick="openModal('modalLapor')" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/30 transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-wrench"></i> Buat Laporan Sekarang
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slider Navigation Arrows -->
-            <button id="prevSlide" aria-label="Slide Sebelumnya" class="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 items-center justify-center transition-all hover:scale-105">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button id="nextSlide" aria-label="Slide Berikutnya" class="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 items-center justify-center transition-all hover:scale-105">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-
-            <!-- Slider Indicators & Progress -->
-            <div class="absolute bottom-6 left-0 right-0 z-20">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5" id="sliderDots">
-                        <button onclick="goToSlide(0)" class="dot h-2.5 w-10 rounded-full bg-primary-500 transition-all duration-300" aria-label="Slide 1"></button>
-                        <button onclick="goToSlide(1)" class="dot h-2.5 w-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-all duration-300" aria-label="Slide 2"></button>
-                        <button onclick="goToSlide(2)" class="dot h-2.5 w-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-all duration-300" aria-label="Slide 3"></button>
-                    </div>
-                    <div class="text-xs font-medium text-white/70 bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                        <span id="slideCounter">01</span> / 03
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- STATISTIK RINGKAS (Floating Cards) -->
-    <section class="relative z-20 -mt-8 sm:-mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-car-side text-primary-600 mr-1"></i>Total Armada</p><h3 class="text-2xl font-extrabold mt-1"><span id="totalVehiclesCount">0</span></h3></div>
-            <div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-route text-amber-500 mr-1"></i>Berangkat</p><h3 class="text-2xl font-extrabold mt-1" id="statBerangkat">0</h3></div>
-            <div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-clock text-blue-600 mr-1"></i>Terjadwal</p><h3 class="text-2xl font-extrabold mt-1" id="statTerjadwal">0</h3></div>
-            <div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Standby</p><h3 class="text-2xl font-extrabold mt-1" id="statStandby">0</h3></div>
-            <div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100 col-span-2 lg:col-span-1"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-screwdriver-wrench text-red-500 mr-1"></i>Laporan Terbuka</p><h3 class="text-2xl font-extrabold mt-1" id="statOpenReports">0</h3></div>
-        </div>
-    </section>
-
-    <!-- KATALOG FASILITAS & SARPRAS (Dengan Filter Kategori) -->
-    <section id="fasilitas" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1.5 rounded-full">Sistem Penjadwalan Armada</span>
-                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Sarana & Prasarana Kendaraan</h2>
-                <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Pantau jadwal keberangkatan & kepulangan armada, tujuan/keperluan perjalanan, serta nama pengemudi yang bertugas secara real-time.</p>
-            </div>
-
-            <!-- Filter Tabs & Tambah Jadwal -->
-            <div class="flex flex-wrap items-center gap-2" id="categoryFilters">
-                <button onclick="openNewVehicle()" class="admin-only hidden px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"><i class="fa-solid fa-plus mr-1"></i>Tambah Armada</button>
-                <button onclick="exportSchedulesToExcel()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>
-                <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 text-white shadow-sm transition-all">Semua Armada</button>
-                <button data-filter="Berangkat" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">Sedang Berangkat</button>
-                <button data-filter="Terjadwal" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">Terjadwal</button>
-                <button data-filter="Standby" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">Standby / Tersedia</button>
-            </div>
-        </div>
-
-        <!-- Grid Kartu Armada Kendaraan -->
-        <div id="facilityGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Rendered by JS -->
-        </div>
-    </section>
-
-    <!-- DAFTAR SOPIR & PENUGASAN KENDARAAN -->
-    <section id="inventaris" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1 rounded-full">Penugasan Pengemudi</span>
-                    <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Daftar Sopir & Kendaraan yang Dipegang</h2>
-                    <p class="text-sm text-slate-600 mt-1">Informasi pengemudi aktif beserta daftar unit kendaraan operasional yang menjadi tanggung jawabnya.</p>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <button onclick="openNewDriver()" class="admin-only hidden px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"><i class="fa-solid fa-plus mr-1"></i>Tambah Sopir</button>
-                    <button onclick="exportDriversToExcel()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInventory" placeholder="Cari nama sopir atau plat nomor..." class="w-full sm:w-64 pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <select id="filterCondition" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                        <option value="all">Semua Status Tugas</option>
-                        <option value="Siaga / Standby">Siaga / Standby</option>
-                        <option value="Terjadwal">Terjadwal</option>
-                        <option value="Dalam Perjalanan">Dalam Perjalanan</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
-                            <th class="py-3.5 px-5 font-bold">ID & Lisensi</th>
-                            <th class="py-3.5 px-5 font-bold">Nama Sopir</th>
-                            <th class="py-3.5 px-5 font-bold">Kendaraan yang Dipegang</th>
-                            <th class="py-3.5 px-5 font-bold text-center">Jumlah Unit</th>
-                            <th class="py-3.5 px-5 font-bold">Status Tugas</th>
-                            <th class="py-3.5 px-5 font-bold text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="inventoryTableBody" class="divide-y divide-slate-100">
-                        <!-- Rendered by JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- DAFTAR LAPORAN KERUSAKAN SARPRAS (TAMPILAN EXCEL) -->
-    <section id="laporan" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-full">
-                    <i class="fa-solid fa-file-excel mr-1"></i> Lembar Kerja Laporan Kerusakan
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Daftar Laporan Kerusakan Sarpras</h2>
-                <p class="text-slate-600 text-sm mt-1">Tampilan data bergaya lembar kerja Excel lengkap dengan fitur ekspor langsung ke file Excel (`.xls`).</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchDamageReport" placeholder="Cari tiket, lokasi, pelapor..." class="pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
-                </div>
-                <button onclick="exportDamageReportsToExcel()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-file-excel"></i> Download Excel (.xls)
-                </button>
-                <button onclick="openModal('modalLapor')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-plus"></i> Buat Laporan Baru
-                </button>
-            </div>
-        </div>
-
-        <!-- Bingkai Lembar Kerja Bergaya Excel -->
-        <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
-            <!-- Bilah Formula / Sheet Bar ala Excel -->
-            <div class="bg-slate-100 border-b border-slate-300 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold">fx</span>
-                    <span>Sheet: <strong class="text-slate-800">LAPORAN_KERUSAKAN_SARPRAS</strong></span>
-                </div>
-                <div class="text-[11px] text-slate-500">
-                    Total Baris: <strong id="excelTotalRows" class="text-slate-800">0</strong>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table id="excelDamageTable" class="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead>
-                        <tr class="bg-[#e8f0fe] text-slate-800 border-b border-slate-300 select-none">
-                            <th class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-200/70 text-slate-500 w-11">#</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">No. Tiket</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">Nama Pelapor</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">Lokasi / Aset Bermasalah</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">Deskripsi Kerusakan</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">Waktu Laporan</th>
-                            <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold uppercase tracking-wider text-xs">Status</th>
-                            <th id="excelActionHeader" class="py-2.5 px-3.5 font-bold uppercase tracking-wider text-xs text-center">Aksi Admin</th>
-                        </tr>
-                    </thead>
-                    <tbody id="damageReportsList" class="divide-y divide-slate-300 bg-white">
-                        <!-- Rendered by JS -->
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Footer Tab Sheet ala Excel -->
-            <div class="bg-slate-100 border-t border-slate-300 px-4 py-2 flex items-center justify-between text-xs text-slate-600">
-                <div class="flex items-center gap-1">
-                    <span class="px-3 py-1 rounded-t-md bg-white border-t border-x border-slate-300 font-semibold text-emerald-700">
-                        <i class="fa-solid fa-table-cells mr-1"></i> Laporan_Kerusakan
-                    </span>
-                </div>
-                <span class="text-[11px] text-slate-500 hidden sm:inline">Klik tombol <strong>Download Excel (.xls)</strong> untuk mengunduh rekap data</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
-                <div>
-                    <div class="flex items-center gap-3 text-white mb-3">
-                        <div class="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center">
-                            <i class="fa-solid fa-building-shield"></i>
-                        </div>
-                        <span class="font-extrabold text-lg">SIM-SARPRAS</span>
-                    </div>
-                    <p class="text-sm leading-relaxed">
-                        Sistem Informasi Manajemen Sarana dan Prasarana Terpadu untuk mendukung efisiensi pengelolaan aset, pemeliharaan berkala, dan layanan peminjaman fasilitas.
-                    </p>
-                </div>
-                <div>
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Tautan Cepat</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="#beranda" class="hover:text-white transition-colors">Beranda Utama</a></li>
-                        <li><a href="#fasilitas" class="hover:text-white transition-colors">Jadwal Armada</a></li>
-                        <li><a href="#inventaris" class="hover:text-white transition-colors">Data Sopir</a></li>
-                        <li><button onclick="openAdminGuardedModal('modalPinjam')" class="hover:text-white transition-colors">Jadwalkan Kendaraan</button></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Kontak Unit Sarpras</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li><i class="fa-solid fa-location-dot w-5 text-primary-400"></i> Gedung Administrasi Lt. 1, Ruang Sarpras</li>
-                        <li><i class="fa-solid fa-phone w-5 text-primary-400"></i> (022) 8765-4321 (Ext. 104)</li>
-                        <li><i class="fa-solid fa-envelope w-5 text-primary-400"></i> sarpras@instansi-terpadu.ac.id</li>
-                        <li><i class="fa-solid fa-clock w-5 text-primary-400"></i> Senin - Jumat, 07.30 - 16.00 WIB</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs gap-4">
-                <p>&copy; 2026 Unit Manajemen Sarana dan Prasarana. Hak Cipta Dilindungi.</p>
-                <p class="text-slate-500">Dikembangkan dengan standar pelayanan publik digital.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- MODAL PEMINJAMAN SARPRAS -->
-    <div id="modalPinjam" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-[fadeIn_0.2s_ease-out]">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
-                        <i class="fa-solid fa-route"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Penjadwalan Keberangkatan Kendaraan</h3>
-                        <p class="text-xs text-slate-500">Isi jadwal berangkat, pulang, keperluan, dan penugasan sopir</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('modalPinjam')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form id="formPinjam" class="mt-5 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Pemohon / Unit</label>
-                        <input type="text" id="pinjamNama" required placeholder="Contoh: Ahmad Fauzi (Akademik)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Sopir Bertugas</label>
-                        <select id="pinjamSopir" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white">
-                            <option value="Bpk. Dedi Kurniawan">Bpk. Dedi Kurniawan</option>
-                            <option value="Bpk. Agus Salim">Bpk. Agus Salim</option>
-                            <option value="Bpk. Rahmat Hidayat">Bpk. Rahmat Hidayat</option>
-                            <option value="Bpk. Hendra Wijaya">Bpk. Hendra Wijaya</option>
-                            <option value="Bpk. Slamet Riyadi">Bpk. Slamet Riyadi</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pilih Armada Kendaraan</label>
-                    <select id="pinjamFasilitas" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white">
-                        <option value="Bus Pariwisata & Kunjungan">Bus Pariwisata & Kunjungan (D 7821 AA)</option>
-                        <option value="Minibus Toyota HiAce Commuter">Minibus Toyota HiAce Commuter (D 7104 AB)</option>
-                        <option value="MPV Dinas Toyota Innova Zenix">MPV Dinas Toyota Innova Zenix (D 1492 ZN)</option>
-                        <option value="Truk Box Logistik & Distribusi">Truk Box Logistik & Distribusi (D 8930 LG)</option>
-                        <option value="Pick-Up Bak Terbuka Operasional">Pick-Up Bak Terbuka Operasional (D 8211 OP)</option>
-                        <option value="Unit Ambulans Siaga Medis">Unit Ambulans Siaga Medis (D 9911 MD)</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jadwal Berangkat</label>
-                        <input type="datetime-local" id="pinjamBerangkat" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Estimasi Pulang</label>
-                        <input type="datetime-local" id="pinjamPulang" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Keperluan & Tujuan Perjalanan</label>
-                    <input type="text" id="pinjamKeperluan" required placeholder="Contoh: Kunjungan Industri ke Kawasan Cikarang" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-                <div class="pt-3 flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('modalPinjam')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-md shadow-primary-600/20">Simpan Jadwal</button>
-                </div>
-            </form>
-        </div>
+  </div>
+  <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+    <a href="#beranda" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-primary-600 bg-primary-50">Beranda</a>
+    <a href="#fasilitas" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Jadwal Kendaraan</a>
+    <a href="#inventaris" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Data Sopir</a>
+    <a href="#laporan" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Laporan Kerusakan</a>
+    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+      <button onclick="openModal('modalLapor')" class="py-2.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Lapor Rusak</button>
+      <button onclick="guarded('modalPinjam')" class="py-2.5 text-xs font-semibold text-white bg-primary-600 rounded-xl"><i class="fa-solid fa-calendar-check mr-1"></i> Jadwalkan</button>
+      <button class="adminBtn col-span-2 py-2.5 text-xs font-semibold rounded-xl border" onclick="handleAdminAuthClick()"></button>
     </div>
+  </div>
+</header>
 
-    <!-- MODAL LAPOR KERUSAKAN -->
-    <div id="modalLapor" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Lapor Kerusakan Sarpras</h3>
-                        <p class="text-xs text-slate-500">Terbuka untuk semua civitas — laporan diteruskan ke tim teknisi</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('modalLapor')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form id="formLapor" class="mt-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Pelapor</label>
-                    <input type="text" id="laporNama" required placeholder="Masukkan nama Anda" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lokasi / Nama Aset Bermasalah</label>
-                    <input type="text" id="laporLokasi" required placeholder="Contoh: AC Ruang Kelas 2B / Proyektor Lab 1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Deskripsi Kerusakan</label>
-                    <textarea id="laporDeskripsi" rows="3" required placeholder="Jelaskan detail kendala yang ditemukan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
-                </div>
-                <div class="pt-3 flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('modalLapor')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-md shadow-amber-600/20">Kirim Laporan</button>
-                </div>
-            </form>
-        </div>
+<!-- BANNER ADMIN -->
+<div id="adminBanner" class="hidden bg-slate-900 text-white border-b border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-semibold text-emerald-300">Mode Administrator Aktif</span>
+      <span class="text-slate-400 hidden sm:inline">• Anda dapat mengelola armada, sopir, status laporan, dan reset data.</span>
     </div>
-
-    <!-- MODAL DETAIL FASILITAS -->
-    <div id="modalDetail" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-100" id="modalDetailContent">
-            <!-- Filled dynamically -->
-        </div>
+    <div class="flex items-center gap-2">
+      <button onclick="confirmDelete('reset',resetAllSavedData)" class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Data Awal</button>
+      <button onclick="logoutAdmin()" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin</button>
     </div>
+  </div>
+</div>
 
-    <!-- MODAL EDIT KENDARAAN & GAMBAR (ADMIN) -->
-    <div id="modalEditVehicle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Edit Data & Gambar Kendaraan</h3>
-                        <p class="text-xs text-slate-500">Perubahan otomatis tersimpan & tidak hilang saat di-refresh</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('modalEditVehicle')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="formEditVehicle" class="mt-5 space-y-4">
-                <input type="hidden" id="editVehicleId">
-
-                <!-- Preview & Upload Gambar -->
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <label class="block text-xs font-bold text-slate-700 uppercase">Gambar Kendaraan</label>
-                    <div class="flex flex-col sm:flex-row gap-4 items-center">
-                        <img id="editVehicleImagePreview" src="" onerror="this.src='https://placehold.co/400x250/1e293b/ffffff?text=Preview+Kendaraan'" alt="Preview Gambar" class="w-full sm:w-44 h-28 object-cover rounded-xl border border-slate-200 bg-white shrink-0">
-                        <div class="flex-1 w-full space-y-2.5">
-                            <div>
-                                <span class="text-[11px] font-semibold text-slate-600 block mb-1">Upload File Gambar (JPG/PNG/WEBP):</span>
-                                <input type="file" id="editVehicleImageFile" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer">
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-semibold text-slate-600 block mb-1">Atau Link URL Gambar:</span>
-                                <input type="text" id="editVehicleImageUrl" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Armada</label>
-                        <input type="text" id="editVehicleTitle" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nomor Polisi</label>
-                        <input type="text" id="editVehiclePlate" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Sopir Bertugas</label>
-                        <input type="text" id="editVehicleDriver" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kapasitas</label>
-                        <input type="text" id="editVehicleCapacity" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Status Armada</label>
-                        <select id="editVehicleStatus" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                            <option value="Standby">Standby</option>
-                            <option value="Terjadwal">Terjadwal</option>
-                            <option value="Berangkat">Berangkat</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jadwal Berangkat</label>
-                        <input type="text" id="editVehicleDeparture" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Estimasi Pulang</label>
-                        <input type="text" id="editVehicleReturn" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Keperluan Perjalanan</label>
-                    <input type="text" id="editVehiclePurpose" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Fasilitas / Spesifikasi (pisahkan dengan koma)</label>
-                    <input type="text" id="editVehicleSpecs" required placeholder="AC Central, GPS Tracker, Audio Video" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalEditVehicle')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20">
-                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan
-                    </button>
-                </div>
-            </form>
-        </div>
+<!-- HERO -->
+<section id="beranda" class="relative w-full overflow-hidden bg-slate-900 select-none">
+  <div id="heroSlider" class="relative w-full h-[520px] sm:h-[580px] lg:h-[640px]">
+    <div id="slidesBox"></div>
+    <button id="prevSlide" aria-label="Sebelumnya" class="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+    <button id="nextSlide" aria-label="Berikutnya" class="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="absolute bottom-6 left-0 right-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-2.5" id="sliderDots"></div>
+        <div class="text-xs font-medium text-white/70 bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10"><span id="slideCounter">01</span> / 03</div>
+      </div>
     </div>
+  </div>
+</section>
 
-    <!-- MODAL EDIT DATA SOPIR (ADMIN) -->
-    <div id="modalEditDriver" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <i class="fa-solid fa-id-card"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Edit Data Sopir & Armada</h3>
-                        <p class="text-xs text-slate-500">Perubahan data sopir langsung tersimpan otomatis</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('modalEditDriver')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
+<!-- STATISTIK -->
+<section class="relative z-20 -mt-8 sm:-mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div id="statsGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+</section>
 
-            <form id="formEditDriver" class="mt-5 space-y-4">
-                <input type="hidden" id="editDriverIndex">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">ID & Jenis SIM</label>
-                    <input type="text" id="editDriverIdCode" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nama Lengkap Sopir</label>
-                        <input type="text" id="editDriverName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">No. Telepon / WA</label>
-                        <input type="text" id="editDriverPhone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Status Tugas</label>
-                    <select id="editDriverStatus" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                        <option value="Siaga / Standby">Siaga / Standby</option>
-                        <option value="Terjadwal">Terjadwal</option>
-                        <option value="Dalam Perjalanan">Dalam Perjalanan</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kendaraan yang Dipegang (Format: Nama Mobil (Plat), ...)</label>
-                    <textarea id="editDriverVehicles" rows="2" required placeholder="Contoh: Bus Pariwisata (D 7821 AA), Minibus (D 7012 AC)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"></textarea>
-                </div>
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalEditDriver')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20">
-                        <i class="fa-solid fa-check mr-1.5"></i> Simpan Sopir
-                    </button>
-                </div>
-            </form>
-        </div>
+<!-- JADWAL ARMADA -->
+<section id="fasilitas" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1.5 rounded-full">Penjadwalan Armada FITKES</span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Jadwal Kendaraan Operasional</h2>
+      <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Pantau jadwal berangkat &amp; pulang armada, keperluan perjalanan, serta pengemudi yang bertugas secara real-time.</p>
     </div>
-
-    <!-- MODAL LOGIN ADMIN -->
-    <div id="modalLoginAdmin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Login Administrator</h3>
-                        <p class="text-xs text-slate-500">Masuk untuk mengelola jadwal, sopir, dan laporan</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('modalLoginAdmin')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="formLoginAdmin" class="mt-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Username Admin</label>
-                    <input type="text" id="adminUsername" required placeholder="admin" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Password Admin</label>
-                    <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-                    <span>Demo: <strong class="text-slate-700">admin</strong> / <strong class="text-slate-700">admin123</strong></span>
-                    <button type="button" onclick="fillDemoAdmin()" class="font-semibold text-primary-600 hover:underline">Isi Otomatis</button>
-                </div>
-                <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('modalLoginAdmin')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-md shadow-primary-600/20">
-                        Masuk Admin
-                    </button>
-                </div>
-            </form>
-        </div>
+    <div class="flex flex-wrap items-center gap-2" id="categoryFilters">
+      <button onclick="openVehicleForm(0)" class="admin-only hidden px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"><i class="fa-solid fa-plus mr-1"></i>Tambah Armada</button>
+      <button onclick="exportSchedulesToExcel()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>
+      <button data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold border transition-all">Semua Armada</button>
+      <button data-filter="Berangkat" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold border transition-all">Sedang Berangkat</button>
+      <button data-filter="Terjadwal" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold border transition-all">Terjadwal</button>
+      <button data-filter="Standby" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold border transition-all">Standby</button>
     </div>
-
-    <script>
-        let isAdminLoggedIn = false;
-
-        // ==========================================
-        // 0. PERSISTENSI DATA (TIDAK HILANG SAAT REFRESH)
-        // ==========================================
-        const STORAGE_KEYS = {
-            FACILITIES: 'sim_sarpras_facilities_v1',
-            DRIVERS: 'sim_sarpras_drivers_v1',
-            DAMAGE_REPORTS: 'sim_sarpras_damage_reports_v1',
-            ADMIN_SESSION: 'sim_sarpras_admin_logged_in_v1'
-        };
-
-        // Penyimpanan cadangan di memori window jika browser/iframe membatasi localStorage
-        const memoryStorageFallback = {};
-
-        function saveStateToStorage(key, value) {
-            try {
-                const serialized = JSON.stringify(value);
-                memoryStorageFallback[key] = serialized;
-                if (window.localStorage) {
-                    window.localStorage.setItem(key, serialized);
-                }
-            } catch (err) {
-                // Jika kuota gambar penuh atau localStorage diblokir iframe, tetap simpan di memori aktif
-                memoryStorageFallback[key] = JSON.stringify(value);
-            }
-        }
-
-        function loadStateFromStorage(key, defaultValue) {
-            try {
-                let raw = null;
-                if (window.localStorage) {
-                    raw = window.localStorage.getItem(key);
-                }
-                if (!raw && memoryStorageFallback[key]) {
-                    raw = memoryStorageFallback[key];
-                }
-                return raw ? JSON.parse(raw) : defaultValue;
-            } catch (err) {
-                return defaultValue;
-            }
-        }
-
-        function persistAllData() {
-            saveStateToStorage(STORAGE_KEYS.FACILITIES, facilitiesData);
-            saveStateToStorage(STORAGE_KEYS.DRIVERS, driversData);
-            saveStateToStorage(STORAGE_KEYS.DAMAGE_REPORTS, damageReportsData);
-            syncVehicleDropdownOptions();
-        }
-
-        function syncVehicleDropdownOptions() {
-            const select = document.getElementById('pinjamFasilitas');
-            if (!select) return;
-            const currentVal = select.value;
-            select.innerHTML = facilitiesData.map(item =>
-                `<option value="${escapeHtml(item.title)}">${escapeHtml(item.title)} (${escapeHtml(item.plate)})</option>`
-            ).join('');
-            const ds = document.getElementById('pinjamSopir');
-            if (ds) { const cv = ds.value; ds.innerHTML = driversData.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join(''); if (cv) ds.value = cv; }
-            if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
-                select.value = currentVal;
-            }
-        }
-
-        // ==========================================
-        // 1. HERO SLIDER LOGIC (Auto, Manual & Swipe)
-        // ==========================================
-        const slides = document.querySelectorAll('.slide');
-        const dots = document.querySelectorAll('.dot');
-        const slideCounter = document.getElementById('slideCounter');
-        const sliderContainer = document.getElementById('heroSlider');
-        let currentSlide = 0;
-        let slideInterval;
-
-        function updateSlider(index) {
-            slides.forEach((slide, i) => {
-                const img = slide.querySelector('img');
-                if (i === index) {
-                    slide.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
-                    slide.classList.add('opacity-100', 'z-10');
-                    if (img) img.classList.add('scale-105');
-                } else {
-                    slide.classList.remove('opacity-100', 'z-10');
-                    slide.classList.add('opacity-0', 'z-0', 'pointer-events-none');
-                    if (img) img.classList.remove('scale-105');
-                }
-            });
-
-            dots.forEach((dot, i) => {
-                if (i === index) {
-                    dot.classList.remove('w-2.5', 'bg-white/40');
-                    dot.classList.add('w-10', 'bg-primary-500');
-                } else {
-                    dot.classList.remove('w-10', 'bg-primary-500');
-                    dot.classList.add('w-2.5', 'bg-white/40');
-                }
-            });
-
-            slideCounter.textContent = String(index + 1).padStart(2, '0');
-            currentSlide = index;
-        }
-
-        function nextSlide() {
-            const next = (currentSlide + 1) % slides.length;
-            updateSlider(next);
-        }
-
-        function prevSlide() {
-            const prev = (currentSlide - 1 + slides.length) % slides.length;
-            updateSlider(prev);
-        }
-
-        function goToSlide(index) {
-            updateSlider(index);
-            resetSlideTimer();
-        }
-
-        function startSlideTimer() {
-            slideInterval = setInterval(nextSlide, 5500);
-        }
-
-        function resetSlideTimer() {
-            clearInterval(slideInterval);
-            startSlideTimer();
-        }
-
-        document.getElementById('nextSlide').addEventListener('click', () => {
-            nextSlide();
-            resetSlideTimer();
-        });
-
-        document.getElementById('prevSlide').addEventListener('click', () => {
-            prevSlide();
-            resetSlideTimer();
-        });
-
-        // Touch Swipe Support untuk Mobile Slider
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        sliderContainer.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-
-        sliderContainer.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 50) {
-                nextSlide();
-                resetSlideTimer();
-            } else if (touchEndX - touchStartX > 50) {
-                prevSlide();
-                resetSlideTimer();
-            }
-        }, { passive: true });
-
-        // ==========================================
-        // 2. DATA SARPRAS & INVENTARIS (DEFAULT + TERSIMPAN)
-        // ==========================================
-        const DEFAULT_FACILITIES = [
-            {
-                id: 1,
-                title: "Bus Pariwisata & Kunjungan",
-                plate: "D 7821 AA",
-                driver: "Bpk. Dedi Kurniawan",
-                driverPhone: "0812-3456-7890",
-                departure: "09 Des 2026, 07:30 WIB",
-                returnTime: "09 Des 2026, 17:00 WIB",
-                purpose: "Kunjungan Studi Lapangan Mahasiswa ke Bandung",
-                status: "Berangkat",
-                capacity: "45 Seat",
-                image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80",
-                specs: ["AC Central", "Audio Video", "Reclining Seat", "GPS Tracker"]
-            },
-            {
-                id: 2,
-                title: "Minibus Toyota HiAce Commuter",
-                plate: "D 7104 AB",
-                driver: "Bpk. Agus Salim",
-                driverPhone: "0813-9876-5432",
-                departure: "10 Des 2026, 08:00 WIB",
-                returnTime: "10 Des 2026, 16:30 WIB",
-                purpose: "Antar Jemput Delegasi Seminar Nasional",
-                status: "Terjadwal",
-                capacity: "14 Seat",
-                image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
-                specs: ["Diesel Turbo", "AC Per Baris", "USB Charger", "Kamera Mundur"]
-            },
-            {
-                id: 3,
-                title: "MPV Dinas Toyota Innova Zenix",
-                plate: "D 1492 ZN",
-                driver: "Bpk. Rahmat Hidayat",
-                driverPhone: "0857-2233-4455",
-                departure: "09 Des 2026, 09:00 WIB",
-                returnTime: "09 Des 2026, 15:00 WIB",
-                purpose: "Rapat Koordinasi Dinas Pendidikan Provinsi",
-                status: "Berangkat",
-                capacity: "7 Seat",
-                image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80",
-                specs: ["Hybrid Engine", "Captain Seat", "Asuransi All-Risk", "E-Toll Ready"]
-            },
-            {
-                id: 4,
-                title: "Truk Box Logistik & Distribusi",
-                plate: "D 8930 LG",
-                driver: "Bpk. Hendra Wijaya",
-                driverPhone: "0819-1122-3344",
-                departure: "-",
-                returnTime: "-",
-                purpose: "Siap Tugas Distribusi Peralatan & Inventaris",
-                status: "Standby",
-                capacity: "Max 4 Ton",
-                image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-                specs: ["Box Aluminium", "Troli Angkut", "Izin Kir Aktif", "GPS Tracker"]
-            },
-            {
-                id: 5,
-                title: "Pick-Up Bak Terbuka Operasional",
-                plate: "D 8211 OP",
-                driver: "Bpk. Slamet Riyadi",
-                driverPhone: "0878-6655-4433",
-                departure: "11 Des 2026, 08:30 WIB",
-                returnTime: "11 Des 2026, 14:00 WIB",
-                purpose: "Pengambilan Logistik & Perlengkapan Acara",
-                status: "Terjadwal",
-                capacity: "Max 1.5 Ton",
-                image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-                specs: ["Terpal Penutup", "Power Steering", "Toolkit Lengkap", "Tali Pengaman"]
-            },
-            {
-                id: 6,
-                title: "Unit Ambulans Siaga Medis",
-                plate: "D 9911 MD",
-                driver: "Bpk. Rudi Hartono",
-                driverPhone: "0811-2200-9988",
-                departure: "Siaga 24 Jam",
-                returnTime: "On-Call",
-                purpose: "Siaga Darurat Medis & Evakuasi Kesehatan",
-                status: "Standby",
-                capacity: "1 Pasien + 3 Medis",
-                image: "https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=800&q=80",
-                specs: ["Brankar Otomatis", "Tabung Oksigen", "Sirine & Rotator", "AED & P3K"]
-            }
-        ];
-
-        const DEFAULT_DRIVERS = [
-            {
-                id: "DRV-01 (SIM B1 Umum)",
-                name: "Bpk. Dedi Kurniawan",
-                phone: "0812-3456-7890",
-                vehicles: [
-                    { name: "Bus Pariwisata & Kunjungan", plate: "D 7821 AA" },
-                    { name: "Minibus Cadangan Operasional", plate: "D 7012 AC" }
-                ],
-                status: "Dalam Perjalanan"
-            },
-            {
-                id: "DRV-02 (SIM B1)",
-                name: "Bpk. Agus Salim",
-                phone: "0813-9876-5432",
-                vehicles: [
-                    { name: "Minibus Toyota HiAce Commuter", plate: "D 7104 AB" }
-                ],
-                status: "Terjadwal"
-            },
-            {
-                id: "DRV-03 (SIM A Umum)",
-                name: "Bpk. Rahmat Hidayat",
-                phone: "0857-2233-4455",
-                vehicles: [
-                    { name: "MPV Dinas Toyota Innova Zenix", plate: "D 1492 ZN" },
-                    { name: "Sedan Operasional Pimpinan", plate: "D 1005 P" }
-                ],
-                status: "Dalam Perjalanan"
-            },
-            {
-                id: "DRV-04 (SIM B2 Umum)",
-                name: "Bpk. Hendra Wijaya",
-                phone: "0819-1122-3344",
-                vehicles: [
-                    { name: "Truk Box Logistik & Distribusi", plate: "D 8930 LG" }
-                ],
-                status: "Siaga / Standby"
-            },
-            {
-                id: "DRV-05 (SIM A)",
-                name: "Bpk. Slamet Riyadi",
-                phone: "0878-6655-4433",
-                vehicles: [
-                    { name: "Pick-Up Bak Terbuka Operasional", plate: "D 8211 OP" }
-                ],
-                status: "Terjadwal"
-            },
-            {
-                id: "DRV-06 (SIM A Umum)",
-                name: "Bpk. Rudi Hartono",
-                phone: "0811-2200-9988",
-                vehicles: [
-                    { name: "Unit Ambulans Siaga Medis", plate: "D 9911 MD" }
-                ],
-                status: "Siaga / Standby"
-            }
-        ];
-
-        const DEFAULT_DAMAGE_REPORTS = [
-            {
-                id: "TIKET-001",
-                reporter: "Bpk. Hendra Wijaya",
-                location: "Truk Box Logistik (D 8930 LG)",
-                description: "Lampu sein kiri belakang redup dan perlu penggantian bohlam.",
-                time: "Hari ini, 09:15 WIB",
-                status: "Dalam Proses"
-            },
-            {
-                id: "TIKET-002",
-                reporter: "Ibu Siti Aminah (TU)",
-                location: "AC Ruang Rapat Utama Lt. 2",
-                description: "AC kurang dingin dan mengeluarkan suara berdengung.",
-                time: "Kemarin, 14:20 WIB",
-                status: "Selesai"
-            }
-        ];
-
-        let facilitiesData = loadStateFromStorage(STORAGE_KEYS.FACILITIES, DEFAULT_FACILITIES);
-        let driversData = loadStateFromStorage(STORAGE_KEYS.DRIVERS, DEFAULT_DRIVERS);
-        let damageReportsData = loadStateFromStorage(STORAGE_KEYS.DAMAGE_REPORTS, DEFAULT_DAMAGE_REPORTS);
-        isAdminLoggedIn = Boolean(loadStateFromStorage(STORAGE_KEYS.ADMIN_SESSION, false));
-
-        function resetAllSavedData() {
-            facilitiesData = JSON.parse(JSON.stringify(DEFAULT_FACILITIES));
-            driversData = JSON.parse(JSON.stringify(DEFAULT_DRIVERS));
-            damageReportsData = JSON.parse(JSON.stringify(DEFAULT_DAMAGE_REPORTS));
-            persistAllData();
-            const activeFilter = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-            renderFacilities(activeFilter);
-            renderInventory();
-            renderDamageReports();
-            showToast('Seluruh data berhasil dikembalikan ke pengaturan awal.');
-        }
-
-        // ==========================================
-        // 3. RENDER KARTU JADWAL KENDARAAN
-        // ==========================================
-        function renderFacilities(filter = 'all') {
-            const grid = document.getElementById('facilityGrid');
-            const totalVehiclesEl = document.getElementById('totalVehiclesCount');
-            if (totalVehiclesEl) totalVehiclesEl.textContent = facilitiesData.length;
-            renderStats();
-            if (!grid) return;
-
-            const filtered = filter === 'all'
-                ? facilitiesData
-                : facilitiesData.filter(f => f.status === filter);
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">Tidak ada armada dengan status "${filter}".</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(item => {
-                let statusBadge = 'bg-emerald-500/90 text-white';
-                let statusIcon = 'fa-circle-check';
-                if (item.status === 'Berangkat') {
-                    statusBadge = 'bg-amber-500/95 text-slate-950';
-                    statusIcon = 'fa-route';
-                } else if (item.status === 'Terjadwal') {
-                    statusBadge = 'bg-blue-600/90 text-white';
-                    statusIcon = 'fa-clock';
-                }
-
-                return `
-                    <div class="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <div class="relative h-48 overflow-hidden bg-slate-100">
-                            <img src="${item.image}"
-                                 onerror="this.src='https://placehold.co/800x500/1e293b/ffffff?text=${encodeURIComponent(item.title)}'"
-                                 alt="${escapeHtml(item.title)}"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
-                            <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center gap-2">
-                                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-900/85 text-white backdrop-blur-md border border-white/15">
-                                    ${escapeHtml(item.plate)}
-                                </span>
-                                <span class="px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md shadow-sm flex items-center gap-1.5 ${statusBadge}">
-                                    <i class="fa-solid ${statusIcon} text-[10px]"></i> ${escapeHtml(item.status)}
-                                </span>
-                            </div>
-                            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 rounded-full bg-primary-600 flex items-center justify-center text-xs font-bold border border-white/30">
-                                        <i class="fa-solid fa-id-card"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-[10px] text-slate-300 leading-none">Sopir Bertugas</p>
-                                        <p class="text-xs font-bold leading-tight">${escapeHtml(item.driver)}</p>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] font-semibold bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg">
-                                    ${escapeHtml(item.capacity)}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="p-5 flex-1 flex flex-col">
-                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-primary-600 transition-colors">${escapeHtml(item.title)}</h3>
-
-                            <!-- Box Jadwal Berangkat & Pulang -->
-                            <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
-                                <div class="flex items-start justify-between gap-2">
-                                    <span class="text-slate-500 font-medium flex items-center gap-1.5 shrink-0">
-                                        <i class="fa-solid fa-plane-departure text-primary-600"></i> Berangkat:
-                                    </span>
-                                    <span class="font-bold text-slate-800 text-right">${escapeHtml(item.departure)}</span>
-                                </div>
-                                <div class="flex items-start justify-between gap-2 border-t border-slate-200/70 pt-2">
-                                    <span class="text-slate-500 font-medium flex items-center gap-1.5 shrink-0">
-                                        <i class="fa-solid fa-plane-arrival text-emerald-600"></i> Pulang:
-                                    </span>
-                                    <span class="font-bold text-slate-800 text-right">${escapeHtml(item.returnTime)}</span>
-                                </div>
-                            </div>
-
-                            <!-- Keperluan -->
-                            <div class="mt-3 flex-1">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keperluan Perjalanan</p>
-                                <p class="text-xs sm:text-sm text-slate-700 font-medium mt-0.5 line-clamp-2">${escapeHtml(item.purpose)}</p>
-                            </div>
-
-                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
-                                <button onclick="showFacilityDetail(${item.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                                    Detail Armada
-                                </button>
-                                <button onclick="quickBookById(${item.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 transition-colors">
-                                    <i class="fa-solid fa-calendar-plus mr-1"></i> Jadwalkan
-                                </button>
-                            </div>
-                            ${isAdminLoggedIn ? `
-                            <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between gap-1.5 flex-wrap">
-                                <button onclick="openEditVehicleModal(${item.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 flex items-center gap-1">
-                                    <i class="fa-solid fa-pen-to-square"></i> Edit Data & Foto
-                                </button>
-                                <button onclick="confirmDelete('v${item.id}', () => deleteVehicle(${item.id}))" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"><i class="fa-solid fa-trash"></i></button>
-                                <div class="flex gap-1">
-                                    <button onclick="updateVehicleStatus(${item.id}, 'Berangkat')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">Berangkat</button>
-                                    <button onclick="updateVehicleStatus(${item.id}, 'Terjadwal')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-blue-100 text-blue-800 hover:bg-blue-200">Terjadwal</button>
-                                    <button onclick="updateVehicleStatus(${item.id}, 'Standby')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Standby</button>
-                                </div>
-                            </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // 4. RENDER TABEL SOPIR & PENUGASAN
-        // ==========================================
-        function renderInventory() {
-            const search = document.getElementById('searchInventory').value.toLowerCase();
-            const statusFilter = document.getElementById('filterCondition').value;
-            const tbody = document.getElementById('inventoryTableBody');
-
-            const filtered = driversData
-                .map((drv, idx) => ({ drv, originalIndex: idx }))
-                .filter(({ drv }) => {
-                    const vehiclesText = drv.vehicles.map(v => `${escapeHtml(v.name)} ${escapeHtml(v.plate)}`).join(' ').toLowerCase();
-                    const matchSearch = drv.name.toLowerCase().includes(search) || drv.id.toLowerCase().includes(search) || vehiclesText.includes(search);
-                    const matchStatus = statusFilter === 'all' || drv.status === statusFilter;
-                    return matchSearch && matchStatus;
-                });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Data sopir atau armada tidak ditemukan.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(({ drv, originalIndex }) => {
-                let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                if (drv.status === 'Dalam Perjalanan') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
-                if (drv.status === 'Terjadwal') badgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
-
-                const primaryVehicle = drv.vehicles[0] ? drv.vehicles[0].name : '';
-
-                return `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-5 font-mono text-xs font-semibold text-slate-600">${escapeHtml(drv.id)}</td>
-                        <td class="py-4 px-5">
-                            <div class="font-bold text-slate-900">${escapeHtml(drv.name)}</div>
-                            <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone text-[10px] mr-1 text-primary-500"></i>${escapeHtml(drv.phone)}</div>
-                        </td>
-                        <td class="py-4 px-5">
-                            <div class="flex flex-wrap gap-1.5">
-                                ${drv.vehicles.map(v => `
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
-                                        <i class="fa-solid fa-car-side text-primary-600 text-[11px]"></i>
-                                        <span>${escapeHtml(v.name)}</span>
-                                        <span class="font-mono font-bold text-[11px] text-slate-500">(${escapeHtml(v.plate)})</span>
-                                    </span>
-                                `).join('')}
-                            </div>
-                        </td>
-                        <td class="py-4 px-5 text-center font-bold text-slate-800">${drv.vehicles.length} Unit</td>
-                        <td class="py-4 px-5">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">${escapeHtml(drv.status)}</span>
-                        </td>
-                        <td class="py-4 px-5 text-right whitespace-nowrap space-x-2">
-                            ${isAdminLoggedIn ? `
-                            <button onclick="openEditDriverModal(${originalIndex})" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
-                                Edit
-                            </button>
-                            <button onclick="confirmDelete('d${originalIndex}', () => deleteDriver(${originalIndex}))" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
-                            ` : ''}
-                            <button onclick="assignDriverModal('${escapeHtml(drv.name)}', '${primaryVehicle}')" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">
-                                Tugaskan Sopir
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function assignDriverModal(driverName, vehicleName) {
-            const driverSelect = document.getElementById('pinjamSopir');
-            let exists = false;
-            for (let opt of driverSelect.options) {
-                if (opt.value === driverName) exists = true;
-            }
-            if (!exists) {
-                driverSelect.add(new Option(driverName, driverName));
-            }
-            driverSelect.value = driverName;
-            if (vehicleName) {
-                quickBook(vehicleName, driverName);
-            } else {
-                openModal('modalPinjam');
-            }
-        }
-
-        // ==========================================
-        // 4B. EDIT DATA KENDARAAN, GAMBAR & SOPIR
-        // ==========================================
-        let pendingUploadedImageDataUrl = '';
-
-        function openEditVehicleModal(id) {
-            if (!isAdminLoggedIn) {
-                openModal('modalLoginAdmin');
-                return;
-            }
-            const item = facilitiesData.find(f => f.id === id);
-            if (!item) return;
-
-            pendingUploadedImageDataUrl = '';
-            document.getElementById('editVehicleId').value = item.id;
-            document.getElementById('editVehicleTitle').value = item.title;
-            document.getElementById('editVehiclePlate').value = item.plate;
-            document.getElementById('editVehicleDriver').value = item.driver;
-            document.getElementById('editVehicleCapacity').value = item.capacity;
-            document.getElementById('editVehicleStatus').value = item.status;
-            document.getElementById('editVehicleDeparture').value = item.departure;
-            document.getElementById('editVehicleReturn').value = item.returnTime;
-            document.getElementById('editVehiclePurpose').value = item.purpose;
-            document.getElementById('editVehicleSpecs').value = (item.specs || []).join(', ');
-            document.getElementById('editVehicleImageFile').value = '';
-            document.getElementById('editVehicleImageUrl').value = item.image.startsWith('data:') ? '' : item.image;
-            document.getElementById('editVehicleImagePreview').src = item.image;
-
-            openModal('modalEditVehicle');
-        }
-
-        function openEditDriverModal(index) {
-            if (!isAdminLoggedIn) {
-                openModal('modalLoginAdmin');
-                return;
-            }
-            const drv = driversData[index];
-            if (!drv) return;
-
-            document.getElementById('editDriverIndex').value = index;
-            document.getElementById('editDriverIdCode').value = drv.id;
-            document.getElementById('editDriverName').value = drv.name;
-            document.getElementById('editDriverPhone').value = drv.phone;
-            document.getElementById('editDriverStatus').value = drv.status;
-            document.getElementById('editDriverVehicles').value = drv.vehicles
-                .map(v => `${escapeHtml(v.name)} (${escapeHtml(v.plate)})`)
-                .join(', ');
-
-            openModal('modalEditDriver');
-        }
-
-        // ==========================================
-        // 5. MODAL, DETAIL & INTERAKSI FORMULIR
-        // ==========================================
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            if (!modal) return;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function openAdminGuardedModal(id) {
-            if (!isAdminLoggedIn) {
-                showToast('Akses formulir khusus Admin. Silakan login terlebih dahulu.', 'warning');
-                openModal('modalLoginAdmin');
-                return;
-            }
-            openModal(id);
-        }
-
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function quickBook(vehicleTitle, driverName = '') {
-            if (!isAdminLoggedIn) {
-                showToast('Penjadwalan kendaraan hanya dapat diisi oleh Admin.', 'warning');
-                openModal('modalLoginAdmin');
-                return;
-            }
-            const select = document.getElementById('pinjamFasilitas');
-            for (let opt of select.options) {
-                if (opt.value === vehicleTitle || opt.text.includes(vehicleTitle)) {
-                    select.value = opt.value;
-                    break;
-                }
-            }
-            if (driverName) {
-                const driverSelect = document.getElementById('pinjamSopir');
-                let exists = false;
-                for (let opt of driverSelect.options) {
-                    if (opt.value === driverName) exists = true;
-                }
-                if (!exists) {
-                    driverSelect.add(new Option(driverName, driverName));
-                }
-                driverSelect.value = driverName;
-            }
-            openModal('modalPinjam');
-        }
-
-        function showFacilityDetail(id) {
-            const item = facilitiesData.find(f => f.id === id);
-            if (!item) return;
-
-            const content = document.getElementById('modalDetailContent');
-            content.innerHTML = `
-                <div class="relative h-52 bg-slate-900">
-                    <img src="${item.image}"
-                         onerror="this.src='https://placehold.co/800x500/1e293b/ffffff?text=${encodeURIComponent(item.title)}'"
-                         alt="${escapeHtml(item.title)}" class="w-full h-full object-cover opacity-90">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <button onclick="closeModal('modalDetail')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center backdrop-blur-md">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                    <div class="absolute bottom-4 left-6 right-6 text-white">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-primary-600">${escapeHtml(item.plate)}</span>
-                        <h3 class="text-xl font-extrabold mt-1.5">${escapeHtml(item.title)}</h3>
-                    </div>
-                </div>
-                <div class="p-6 space-y-4">
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <p class="text-slate-500">Sopir Penanggung Jawab</p>
-                            <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(item.driver)}</p>
-                            <p class="text-slate-500 mt-0.5">${escapeHtml(item.driverPhone)}</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <p class="text-slate-500">Kapasitas & Status</p>
-                            <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(item.capacity)}</p>
-                            <p class="text-primary-600 font-semibold mt-0.5">${escapeHtml(item.status)}</p>
-                        </div>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Fasilitas & Kelengkapan Armada</p>
-                        <div class="flex flex-wrap gap-2">
-                            ${item.specs.map(s => `<span class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>${escapeHtml(s)}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                        <button onclick="closeModal('modalDetail')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
-                        <button onclick="closeModal('modalDetail'); quickBookById(${item.id})" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700">Jadwalkan Armada Ini</button>
-                    </div>
-                </div>
-            `;
-            openModal('modalDetail');
-        }
-
-        function renderDamageReports() {
-            const tbody = document.getElementById('damageReportsList');
-            const totalRowsEl = document.getElementById('excelTotalRows');
-            if (!tbody) return;
-
-            const searchQuery = (document.getElementById('searchDamageReport')?.value || '').toLowerCase().trim();
-
-            const filteredItems = damageReportsData
-                .map((item, idx) => ({ item, originalIndex: idx }))
-                .filter(({ item }) => {
-                    if (!searchQuery) return true;
-                    return (
-                        String(item.id || '').toLowerCase().includes(searchQuery) ||
-                        String(item.reporter || '').toLowerCase().includes(searchQuery) ||
-                        String(item.location || '').toLowerCase().includes(searchQuery) ||
-                        String(item.description || '').toLowerCase().includes(searchQuery) ||
-                        String(item.status || '').toLowerCase().includes(searchQuery)
-                    );
-                });
-
-            if (totalRowsEl) {
-                totalRowsEl.textContent = String(filteredItems.length);
-            }
-
-            if (filteredItems.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100 text-slate-400">1</td>
-                        <td colspan="7" class="py-8 px-4 text-center text-slate-500">
-                            Tidak ada data laporan kerusakan yang sesuai.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filteredItems.map(({ item, originalIndex }, rowIdx) => {
-                let badgeClass = 'bg-amber-50 text-amber-800 border-amber-300';
-                let icon = 'fa-clock';
-                if (item.status === 'Selesai') {
-                    badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-300';
-                    icon = 'fa-circle-check';
-                } else if (item.status === 'Dalam Proses') {
-                    badgeClass = 'bg-blue-50 text-blue-800 border-blue-300';
-                    icon = 'fa-screwdriver-wrench';
-                }
-
-                return `
-                    <tr class="hover:bg-sky-50/70 transition-colors">
-                        <td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100/80 text-slate-500 select-none">${rowIdx + 1}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">${escapeHtml(item.id)}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(item.reporter)}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 font-semibold text-slate-800">${escapeHtml(item.location)}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 text-slate-700 min-w-[220px]">${escapeHtml(item.description)}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.time)}</td>
-                        <td class="py-2.5 px-3.5 border-r border-slate-300 whitespace-nowrap">
-                            <span class="px-2.5 py-1 rounded text-xs font-semibold border inline-flex items-center gap-1.5 ${badgeClass}">
-                                <i class="fa-solid ${icon} text-[10px]"></i> ${escapeHtml(item.status)}
-                            </span>
-                        </td>
-                        <td class="py-2.5 px-3.5 text-center whitespace-nowrap">
-                            ${isAdminLoggedIn ? `
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="updateTicketStatus(${originalIndex}, 'Dalam Proses')" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Proses</button>
-                                <button onclick="updateTicketStatus(${originalIndex}, 'Selesai')" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">Selesai</button>
-                                <button onclick="confirmDelete('t${originalIndex}', () => deleteTicket(${originalIndex}))" class="px-2.5 py-1 rounded text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                            ` : `
-                            <span class="text-xs text-slate-400 italic">Khusus Admin</span>
-                            `}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function escapeHtml(text) {
-            return String(text ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function exportDamageReportsToExcel() {
-            if (!damageReportsData || damageReportsData.length === 0) {
-                showToast('Tidak ada data laporan kerusakan untuk diunduh.', 'warning');
-                return;
-            }
-
-            const rowsHtml = damageReportsData.map((item, idx) => `
-                <tr>
-                    <td style="text-align:center;">${idx + 1}</td>
-                    <td>${escapeHtml(item.id)}</td>
-                    <td>${escapeHtml(item.reporter)}</td>
-                    <td>${escapeHtml(item.location)}</td>
-                    <td>${escapeHtml(item.description)}</td>
-                    <td>${escapeHtml(item.time)}</td>
-                    <td>${escapeHtml(item.status)}</td>
-                </tr>
-            `).join('');
-
-            const excelDocument = `
-                <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                      xmlns:x="urn:schemas-microsoft-com:office:excel"
-                      xmlns="http://www.w3.org/TR/REC-html40">
-                <head>
-                    <meta charset="UTF-8">
-                    <!--[if gte mso 9]>
-                    <xml>
-                        <x:ExcelWorkbook>
-                            <x:ExcelWorksheets>
-                                <x:ExcelWorksheet>
-                                    <x:Name>Laporan Kerusakan Sarpras</x:Name>
-                                    <x:WorksheetOptions>
-                                        <x:DisplayGridlines/>
-                                    </x:WorksheetOptions>
-                                </x:ExcelWorksheet>
-                            </x:ExcelWorksheets>
-                        </x:ExcelWorkbook>
-                    </xml>
-                    <![endif]-->
-                    <style>
-                        table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11pt; }
-                        th { background-color: #15803d; color: #ffffff; font-weight: bold; border: 1px solid #1e293b; padding: 8px; text-align: left; }
-                        td { border: 1px solid #cbd5e1; padding: 7px; vertical-align: top; }
-                        tr:nth-child(even) td { background-color: #f8fafc; }
-                    </style>
-                </head>
-                <body>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="text-align:center;">No</th>
-                                <th>No. Tiket</th>
-                                <th>Nama Pelapor</th>
-                                <th>Lokasi / Aset Bermasalah</th>
-                                <th>Deskripsi Kerusakan</th>
-                                <th>Waktu Laporan</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rowsHtml}
-                        </tbody>
-                    </table>
-                </body>
-                </html>
-            `;
-
-            try {
-                const blob = new Blob(['\ufeff', excelDocument], {
-                    type: 'application/vnd.ms-excel;charset=utf-8;'
-                });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                const dateStamp = new Date().toISOString().slice(0, 10);
-                link.href = url;
-                link.setAttribute('download', `Laporan_Kerusakan_Sarpras_${dateStamp}.xls`);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast('File Excel (.xls) berhasil diunduh!');
-            } catch (err) {
-                showToast('Gagal mengunduh file Excel di browser ini.', 'warning');
-            }
-        }
-
-        function fillDemoAdmin() {
-            document.getElementById('adminUsername').value = 'admin';
-            document.getElementById('adminPassword').value = 'admin123';
-        }
-
-        function handleAdminAuthClick() {
-            if (isAdminLoggedIn) {
-                logoutAdmin();
-            } else {
-                openModal('modalLoginAdmin');
-            }
-        }
-
-        function formatDateTimeID(dateTimeValue) {
-            if (!dateTimeValue) return '-';
-            const parsed = new Date(dateTimeValue);
-            if (Number.isNaN(parsed.getTime())) return dateTimeValue;
-            return parsed.toLocaleString('id-ID', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            }) + ' WIB';
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-
-            const toast = document.createElement('div');
-            const isWarning = type === 'warning';
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold transition-all duration-300 ${
-                isWarning
-                    ? 'bg-amber-50 text-amber-900 border-amber-200'
-                    : 'bg-slate-900 text-white border-slate-700'
-            }`;
-            toast.innerHTML = `
-                <i class="fa-solid ${isWarning ? 'fa-triangle-exclamation text-amber-600' : 'fa-circle-check text-emerald-400'} text-base shrink-0"></i>
-                <span class="flex-1">${escapeHtml(message)}</span>
-            `;
-
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function updateAdminUI() {
-            const btnDesktop = document.getElementById('adminAuthBtnDesktop');
-            const btnMobile = document.getElementById('adminAuthBtnMobile');
-            const banner = document.getElementById('adminBanner');
-            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdminLoggedIn));
-
-            if (isAdminLoggedIn) {
-                if (btnDesktop) {
-                    btnDesktop.className = 'px-4 py-2.5 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all flex items-center gap-2';
-                    btnDesktop.innerHTML = '<i class="fa-solid fa-user-check"></i> <span>Admin Aktif</span>';
-                }
-                if (btnMobile) {
-                    btnMobile.className = 'col-span-2 w-full py-2.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl text-center';
-                    btnMobile.innerHTML = '<i class="fa-solid fa-user-check mr-1"></i> <span>Admin Aktif (Klik untuk Keluar)</span>';
-                }
-                if (banner) banner.classList.remove('hidden');
-            } else {
-                if (btnDesktop) {
-                    btnDesktop.className = 'px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all flex items-center gap-2';
-                    btnDesktop.innerHTML = '<i class="fa-solid fa-user-shield text-primary-600"></i> <span>Login Admin</span>';
-                }
-                if (btnMobile) {
-                    btnMobile.className = 'col-span-2 w-full py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl text-center';
-                    btnMobile.innerHTML = '<i class="fa-solid fa-user-shield text-primary-600 mr-1"></i> <span>Login Admin</span>';
-                }
-                if (banner) banner.classList.add('hidden');
-            }
-
-            const activeFilter = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-            renderFacilities(activeFilter);
-            renderInventory();
-            renderDamageReports();
-        }
-
-        function logoutAdmin() {
-            isAdminLoggedIn = false;
-            saveStateToStorage(STORAGE_KEYS.ADMIN_SESSION, false);
-            updateAdminUI();
-            showToast('Anda telah keluar dari mode Administrator.');
-        }
-
-        function updateVehicleStatus(id, newStatus) {
-            const vehicle = facilitiesData.find(f => f.id === id);
-            if (!vehicle) return;
-            vehicle.status = newStatus;
-            if (newStatus === 'Standby') {
-                vehicle.departure = '-';
-                vehicle.returnTime = '-';
-                vehicle.purpose = 'Siap Tugas Operasional';
-            }
-            persistAllData();
-            const activeFilter = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-            renderFacilities(activeFilter);
-            showToast(`Status ${vehicle.title} diubah menjadi "${newStatus}" & tersimpan.`);
-        }
-
-        function updateTicketStatus(index, newStatus) {
-            if (!damageReportsData[index]) return;
-            damageReportsData[index].status = newStatus;
-            persistAllData();
-            renderDamageReports();
-            showToast(`Status ${damageReportsData[index].id} diperbarui menjadi "${newStatus}" & tersimpan.`);
-        }
-
-        // ==========================================
-        // 6. EVENT LISTENERS & INITIALIZATION
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', () => {
-            // Render awal dari data tersimpan
-            syncVehicleDropdownOptions();
-            renderFacilities('all');
-            renderInventory();
-            renderDamageReports();
-            updateAdminUI();
-            startSlideTimer();
-
-            // Preview upload file gambar kendaraan
-            const fileInput = document.getElementById('editVehicleImageFile');
-            const urlInput = document.getElementById('editVehicleImageUrl');
-            const previewImg = document.getElementById('editVehicleImagePreview');
-
-            if (fileInput) {
-                fileInput.addEventListener('change', (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
-                        pendingUploadedImageDataUrl = ev.target.result;
-                        if (previewImg) previewImg.src = pendingUploadedImageDataUrl;
-                    };
-                    reader.readAsDataURL(file);
-                });
-            }
-
-            if (urlInput) {
-                urlInput.addEventListener('input', (e) => {
-                    const val = e.target.value.trim();
-                    if (val) {
-                        pendingUploadedImageDataUrl = '';
-                        if (previewImg) previewImg.src = val;
-                    }
-                });
-            }
-
-            // Submit Edit Kendaraan & Gambar
-            document.getElementById('formEditVehicle').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isAdminLoggedIn) {
-                    closeModal('modalEditVehicle');
-                    openModal('modalLoginAdmin');
-                    return;
-                }
-
-                const id = Number(document.getElementById('editVehicleId').value);
-                let vehicle = facilitiesData.find(f => f.id === id);
-                if (id === 0 || !vehicle) {
-                    vehicle = { id: Math.max(0, ...facilitiesData.map(f => f.id)) + 1, driverPhone: '-', image: 'https://placehold.co/800x500/1e293b/ffffff?text=Armada+Baru', specs: ['-'] };
-                    facilitiesData.push(vehicle);
-                }
-
-                const newTitle = document.getElementById('editVehicleTitle').value.trim();
-                const newPlate = document.getElementById('editVehiclePlate').value.trim();
-                const newDriver = document.getElementById('editVehicleDriver').value.trim();
-                const newCapacity = document.getElementById('editVehicleCapacity').value.trim();
-                const newStatus = document.getElementById('editVehicleStatus').value;
-                const newDeparture = document.getElementById('editVehicleDeparture').value.trim();
-                const newReturn = document.getElementById('editVehicleReturn').value.trim();
-                const newPurpose = document.getElementById('editVehiclePurpose').value.trim();
-                const newSpecs = document.getElementById('editVehicleSpecs').value
-                    .split(',')
-                    .map(s => s.trim())
-                    .filter(Boolean);
-                const typedUrl = document.getElementById('editVehicleImageUrl').value.trim();
-
-                vehicle.title = newTitle;
-                vehicle.plate = newPlate;
-                vehicle.driver = newDriver;
-                vehicle.capacity = newCapacity;
-                vehicle.status = newStatus;
-                vehicle.departure = newDeparture;
-                vehicle.returnTime = newReturn;
-                vehicle.purpose = newPurpose;
-                if (newSpecs.length > 0) vehicle.specs = newSpecs;
-
-                if (pendingUploadedImageDataUrl) {
-                    vehicle.image = pendingUploadedImageDataUrl;
-                } else if (typedUrl) {
-                    vehicle.image = typedUrl;
-                }
-
-                persistAllData();
-                const activeFilter = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-                renderFacilities(activeFilter);
-                closeModal('modalEditVehicle');
-                showToast(`Data & gambar "${vehicle.title}" berhasil disimpan.`);
-            });
-
-            // Submit Edit Data Sopir
-            document.getElementById('formEditDriver').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isAdminLoggedIn) {
-                    closeModal('modalEditDriver');
-                    openModal('modalLoginAdmin');
-                    return;
-                }
-
-                const idx = Number(document.getElementById('editDriverIndex').value);
-                let drv = driversData[idx];
-                if (idx < 0 || !drv) { drv = { id: '', name: '', phone: '', vehicles: [{ name: '-', plate: '-' }], status: 'Siaga / Standby' }; driversData.push(drv); }
-
-                drv.id = document.getElementById('editDriverIdCode').value.trim();
-                drv.name = document.getElementById('editDriverName').value.trim();
-                drv.phone = document.getElementById('editDriverPhone').value.trim();
-                drv.status = document.getElementById('editDriverStatus').value;
-
-                const rawVehicles = document.getElementById('editDriverVehicles').value.split(',');
-                const parsedVehicles = rawVehicles.map(entry => {
-                    const clean = entry.trim();
-                    if (!clean) return null;
-                    const match = clean.match(/^(.*?)\(([^)]+)\)$/);
-                    if (match) {
-                        return { name: match[1].trim(), plate: match[2].trim() };
-                    }
-                    return { name: clean, plate: '-' };
-                }).filter(Boolean);
-
-                if (parsedVehicles.length > 0) {
-                    drv.vehicles = parsedVehicles;
-                }
-
-                persistAllData();
-                renderInventory();
-                closeModal('modalEditDriver');
-                showToast(`Data sopir "${drv.name}" berhasil diperbarui & tersimpan.`);
-            });
-
-            // Filter Tombol Status Kendaraan
-            const filterBtns = document.querySelectorAll('#categoryFilters .filter-btn');
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('active', 'bg-primary-600', 'text-white', 'shadow-sm');
-                        b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-                    });
-                    btn.classList.add('active', 'bg-primary-600', 'text-white', 'shadow-sm');
-                    btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-
-                    renderFacilities(btn.getAttribute('data-filter'));
-                });
-            });
-
-            // Pencarian & Filter Tabel Sopir
-            document.getElementById('searchInventory').addEventListener('input', renderInventory);
-            document.getElementById('filterCondition').addEventListener('change', renderInventory);
-            const searchDamageEl = document.getElementById('searchDamageReport');
-            if (searchDamageEl) {
-                searchDamageEl.addEventListener('input', renderDamageReports);
-            }
-
-            // Mobile Menu Toggle
-            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-            const mobileMenu = document.getElementById('mobileMenu');
-            if (mobileMenuBtn && mobileMenu) {
-                mobileMenuBtn.addEventListener('click', () => {
-                    mobileMenu.classList.toggle('hidden');
-                });
-            }
-
-            // Submit Form Penjadwalan Kendaraan
-            document.getElementById('formPinjam').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isAdminLoggedIn) {
-                    closeModal('modalPinjam');
-                    showToast('Hanya Admin yang dapat menyimpan jadwal kendaraan!', 'warning');
-                    openModal('modalLoginAdmin');
-                    return;
-                }
-                const startISO = document.getElementById('pinjamBerangkat').value, endISO = document.getElementById('pinjamPulang').value;
-                if (new Date(endISO) <= new Date(startISO)) { showToast('Estimasi pulang harus setelah jadwal berangkat.', 'warning'); return; }
-                const conflict = findScheduleConflict(document.getElementById('pinjamFasilitas').value, document.getElementById('pinjamSopir').value, startISO, endISO);
-                if (conflict) { showToast(conflict, 'warning'); return; }
-                const nama = document.getElementById('pinjamNama').value;
-                const sopir = document.getElementById('pinjamSopir').value;
-                const armada = document.getElementById('pinjamFasilitas').value;
-                const berangkat = formatDateTimeID(document.getElementById('pinjamBerangkat').value);
-                const pulang = formatDateTimeID(document.getElementById('pinjamPulang').value);
-                const keperluan = document.getElementById('pinjamKeperluan').value;
-
-                // Update data kendaraan jika cocok
-                const vehicle = facilitiesData.find(f => f.title === armada);
-                if (vehicle) {
-                    vehicle.driver = sopir;
-                    vehicle.departure = berangkat;
-                    vehicle.returnTime = pulang;
-                    vehicle.purpose = `${keperluan} (Pemohon: ${nama})`;
-                    vehicle.status = 'Terjadwal';
-                    vehicle.departISO = startISO; vehicle.returnISO = endISO;
-                }
-
-                // Update status sopir di tabel sopir
-                const driverObj = driversData.find(d => d.name === sopir);
-                if (driverObj) {
-                    driverObj.status = 'Terjadwal';
-                }
-
-                persistAllData();
-                const activeFilter = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-                renderFacilities(activeFilter);
-                renderInventory();
-
-                closeModal('modalPinjam');
-                e.target.reset();
-                showToast(`Jadwal ${armada} dengan ${sopir} berhasil disimpan!`);
-            });
-
-            // Submit Form Lapor Kerusakan
-            document.getElementById('formLapor').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nama = document.getElementById('laporNama').value;
-                const lokasi = document.getElementById('laporLokasi').value;
-                const deskripsi = document.getElementById('laporDeskripsi').value;
-
-                const now = new Date();
-                const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                const newTicketNumber = String(Math.max(0, ...damageReportsData.map(d => parseInt(String(d.id).replace(/\D/g, '')) || 0)) + 1).padStart(3, '0');
-
-                damageReportsData.unshift({
-                    id: `TIKET-${newTicketNumber}`,
-                    reporter: nama,
-                    location: lokasi,
-                    description: deskripsi,
-                    time: `Baru saja (${jam} WIB)`,
-                    status: 'Menunggu Penanganan'
-                });
-
-                persistAllData();
-                renderDamageReports();
-                closeModal('modalLapor');
-                e.target.reset();
-                showToast('Laporan kerusakan berhasil ditambahkan & disimpan!', 'warning');
-
-                // Otomatis arahkan layar ke bagian Daftar Laporan Kerusakan
-                const laporanSection = document.getElementById('laporan');
-                if (laporanSection) {
-                    laporanSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-            });
-
-            // Submit Form Login Admin
-            const formLoginAdmin = document.getElementById('formLoginAdmin');
-            if (formLoginAdmin) {
-                formLoginAdmin.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const user = document.getElementById('adminUsername').value.trim();
-                    const pass = document.getElementById('adminPassword').value.trim();
-
-                    if (user === 'admin' && pass === 'admin123') {
-                        isAdminLoggedIn = true;
-                        saveStateToStorage(STORAGE_KEYS.ADMIN_SESSION, true);
-                        updateAdminUI();
-                        closeModal('modalLoginAdmin');
-                        e.target.reset();
-                        showToast('Selamat datang, Administrator! Kontrol pengelolaan aktif.');
-                    } else {
-                        showToast('Username atau password admin salah! Gunakan admin / admin123.', 'warning');
-                    }
-                });
-            }
-
-            // Tutup modal saat klik area backdrop
-            ['modalPinjam', 'modalLapor', 'modalDetail', 'modalLoginAdmin', 'modalEditVehicle', 'modalEditDriver'].forEach(id => {
-                const modalEl = document.getElementById(id);
-                if (modalEl) {
-                    modalEl.addEventListener('click', (e) => {
-                        if (e.target === modalEl) closeModal(id);
-                    });
-                }
-            });
-        });
-
-        // ==========================================
-        // 7. PENYEMPURNAAN: STATISTIK, CRUD, KONFLIK JADWAL, EXPORT
-        // ==========================================
-        function renderStats() {
-            const c = st => facilitiesData.filter(f => f.status === st).length;
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            set('statBerangkat', c('Berangkat')); set('statTerjadwal', c('Terjadwal')); set('statStandby', c('Standby'));
-            set('statOpenReports', damageReportsData.filter(d => d.status !== 'Selesai').length);
-        }
-        let pendingDelete = null;
-        function confirmDelete(key, fn) {
-            if (pendingDelete === key) { pendingDelete = null; fn(); return; }
-            pendingDelete = key;
-            showToast('Klik tombol hapus sekali lagi untuk konfirmasi.', 'warning');
-            setTimeout(() => { if (pendingDelete === key) pendingDelete = null; }, 4000);
-        }
-        function refreshAll() {
-            persistAllData();
-            const f = document.querySelector('#categoryFilters .filter-btn.active')?.getAttribute('data-filter') || 'all';
-            renderFacilities(f); renderInventory(); renderDamageReports();
-        }
-        function deleteVehicle(id) { facilitiesData = facilitiesData.filter(f => f.id !== id); refreshAll(); showToast('Armada dihapus.'); }
-        function deleteDriver(i) { driversData.splice(i, 1); refreshAll(); showToast('Data sopir dihapus.'); }
-        function deleteTicket(i) { damageReportsData.splice(i, 1); refreshAll(); showToast('Laporan dihapus.'); }
-        function quickBookById(id) { const v = facilitiesData.find(f => f.id === id); if (v) quickBook(v.title, v.driver); }
-        function assignDriverByIndex(i) { const d = driversData[i]; if (d) assignDriverModal(d.name, d.vehicles[0]?.name || ''); }
-        function openNewVehicle() {
-            if (!isAdminLoggedIn) return openModal('modalLoginAdmin');
-            openEditVehicleModal(facilitiesData[0]?.id ?? 0);
-            ['Id','Title','Plate','Driver','Capacity','Departure','Return','Purpose','Specs','ImageUrl'].forEach(k => document.getElementById('editVehicle' + k).value = '');
-            document.getElementById('editVehicleId').value = '0';
-            document.getElementById('editVehicleStatus').value = 'Standby';
-            document.getElementById('editVehicleImagePreview').src = 'https://placehold.co/800x500/1e293b/ffffff?text=Armada+Baru';
-        }
-        function openNewDriver() {
-            if (!isAdminLoggedIn) return openModal('modalLoginAdmin');
-            openEditDriverModal(0);
-            ['IdCode','Name','Phone','Vehicles'].forEach(k => document.getElementById('editDriver' + k).value = '');
-            document.getElementById('editDriverIndex').value = '-1';
-            document.getElementById('editDriverStatus').value = 'Siaga / Standby';
-        }
-        function overlaps(aS, aE, bS, bE) { return aS < bE && bS < aE; }
-        function findScheduleConflict(armada, sopir, startISO, endISO) {
-            const S = new Date(startISO).getTime(), E = new Date(endISO).getTime();
-            for (const f of facilitiesData) {
-                if (!f.departISO || !f.returnISO) continue;
-                if (!overlaps(S, E, new Date(f.departISO).getTime(), new Date(f.returnISO).getTime())) continue;
-                if (f.title === armada) return `Armada ${armada} sudah terjadwal pada waktu tersebut.`;
-                if (f.driver === sopir) return `${sopir} sudah bertugas dengan ${f.title} pada waktu tersebut.`;
-            }
-            return '';
-        }
-        function downloadXls(name, headers, rows) {
-            const th = headers.map(h => `<th style="background:#15803d;color:#fff;border:1px solid #1e293b;padding:6px">${escapeHtml(h)}</th>`).join('');
-            const tr = rows.map(r => '<tr>' + r.map(c => `<td style="border:1px solid #cbd5e1;padding:5px">${escapeHtml(c)}</td>`).join('') + '</tr>').join('');
-            const doc = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></body></html>`;
-            const url = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
-            const a = document.createElement('a'); a.href = url; a.download = `${name}_${new Date().toISOString().slice(0, 10)}.xls`;
-            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`File ${name}.xls berhasil diunduh!`);
-        }
-        function exportSchedulesToExcel() {
-            downloadXls('Jadwal_Kendaraan', ['No','Kendaraan','Plat','Sopir','Berangkat','Pulang','Keperluan','Status'],
-                facilitiesData.map((f, i) => [i + 1, f.title, f.plate, f.driver, f.departure, f.returnTime, f.purpose, f.status]));
-        }
-        function exportDriversToExcel() {
-            downloadXls('Data_Sopir', ['No','ID & Lisensi','Nama','Telepon','Kendaraan','Status'],
-                driversData.map((d, i) => [i + 1, d.id, d.name, d.phone, d.vehicles.map(v => `${v.name} (${v.plate})`).join('; '), d.status]));
-        }
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') ['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(closeModal);
-        });
-    </script>
+  </div>
+  <div id="facilityGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</section>
+
+<!-- DATA SOPIR -->
+<section id="inventaris" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1 rounded-full">Penugasan Pengemudi</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Daftar Sopir &amp; Kendaraan yang Dipegang</h2>
+        <p class="text-sm text-slate-600 mt-1">Pengemudi aktif beserta unit kendaraan operasional FITKES yang menjadi tanggung jawabnya.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="openDriverForm(-1)" class="admin-only hidden px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"><i class="fa-solid fa-plus mr-1"></i>Tambah Sopir</button>
+        <button onclick="exportDriversToExcel()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="searchInventory" placeholder="Cari nama sopir atau plat..." class="inp !w-full sm:!w-64 !pl-9">
+        </div>
+        <select id="filterCondition" class="inp !w-auto">
+          <option value="all">Semua Status Tugas</option>
+          <option>Siaga / Standby</option><option>Terjadwal</option><option>Dalam Perjalanan</option>
+        </select>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
+          <th class="th">ID &amp; Lisensi</th><th class="th">Nama Sopir</th><th class="th">Kendaraan yang Dipegang</th><th class="th text-center">Jumlah Unit</th><th class="th">Status Tugas</th><th class="th text-right">Aksi</th>
+        </tr></thead>
+        <tbody id="inventoryTableBody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- LAPORAN KERUSAKAN -->
+<section id="laporan" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-full"><i class="fa-solid fa-file-excel mr-1"></i> Lembar Kerja Laporan Kerusakan</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Daftar Laporan Kerusakan</h2>
+      <p class="text-slate-600 text-sm mt-1">Tampilan bergaya lembar kerja Excel dengan ekspor langsung ke file <code>.xls</code>.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="searchDamageReport" placeholder="Cari tiket, lokasi, pelapor..." class="pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      </div>
+      <button onclick="exportDamageReportsToExcel()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> Download Excel (.xls)</button>
+      <button onclick="openModal('modalLapor')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 flex items-center gap-2"><i class="fa-solid fa-plus"></i> Buat Laporan Baru</button>
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
+    <div class="bg-slate-100 border-b border-slate-300 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600">
+      <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold">fx</span><span>Sheet: <strong class="text-slate-800">LAPORAN_KERUSAKAN_FITKES</strong></span></div>
+      <div class="text-[11px]">Total Baris: <strong id="excelTotalRows" class="text-slate-800">0</strong></div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead><tr class="bg-[#e8f0fe] text-slate-800 border-b border-slate-300 select-none uppercase tracking-wider text-xs">
+          <th class="py-2.5 px-3 border-r border-slate-300 text-center bg-slate-200/70 text-slate-500 w-11">#</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">No. Tiket</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Nama Pelapor</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Lokasi / Aset</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Deskripsi Kerusakan</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Waktu</th>
+          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Status</th>
+          <th class="py-2.5 px-3.5 font-bold text-center">Aksi Admin</th>
+        </tr></thead>
+        <tbody id="damageReportsList" class="divide-y divide-slate-300 bg-white"></tbody>
+      </table>
+    </div>
+    <div class="bg-slate-100 border-t border-slate-300 px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+      <span class="px-3 py-1 rounded-t-md bg-white border-t border-x border-slate-300 font-semibold text-emerald-700"><i class="fa-solid fa-table-cells mr-1"></i> Laporan_Kerusakan</span>
+      <span class="text-[11px] text-slate-500 hidden sm:inline">Klik <strong>Download Excel (.xls)</strong> untuk mengunduh rekap</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-3 text-white mb-3">
+          <div class="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center"><i class="fa-solid fa-truck-medical"></i></div>
+          <span class="font-extrabold text-lg">ARMADA-FITKES UNJANI</span>
+        </div>
+        <p class="text-sm leading-relaxed">Sistem informasi penjadwalan armada dan pelaporan kerusakan sarana Fakultas Ilmu Kesehatan, Universitas Jenderal Achmad Yani (Unjani), Cimahi.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Tautan Cepat</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#beranda" class="hover:text-white">Beranda Utama</a></li>
+          <li><a href="#fasilitas" class="hover:text-white">Jadwal Armada</a></li>
+          <li><a href="#inventaris" class="hover:text-white">Data Sopir</a></li>
+          <li><button onclick="guarded('modalPinjam')" class="hover:text-white">Jadwalkan Kendaraan</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Kontak FITKES Unjani</h4>
+        <ul class="space-y-2 text-sm">
+          <li><i class="fa-solid fa-location-dot w-5 text-primary-400"></i> Fakultas Ilmu Kesehatan Unjani, Cimahi, Jawa Barat</li>
+          <li><i class="fa-solid fa-phone w-5 text-primary-400"></i> (022) xxx-xxxx <span class="text-slate-600">(isi nomor resmi)</span></li>
+          <li><i class="fa-solid fa-envelope w-5 text-primary-400"></i> email@unjani.ac.id <span class="text-slate-600">(isi email resmi)</span></li>
+          <li><i class="fa-solid fa-clock w-5 text-primary-400"></i> Senin - Jumat, 07.30 - 16.00 WIB</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs gap-4">
+      <p>&copy; 2026 Fakultas Ilmu Kesehatan, Universitas Jenderal Achmad Yani. Hak Cipta Dilindungi.</p>
+      <p class="text-slate-500">ARMADA-FITKES UNJANI</p>
+    </div>
+  </div>
+</footer>
+
+<div id="modalRoot"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const getFilter=()=>document.querySelector('#categoryFilters .filter-btn.active')?.dataset.filter||'all';
+let isAdminLoggedIn=false, pendingImg='';
+
+/* ===== STORAGE ===== */
+const KEY={F:'armada_fitkes_facilities_v1',D:'armada_fitkes_drivers_v1',R:'armada_fitkes_reports_v1',A:'armada_fitkes_admin_v1'};
+const mem={};
+function save(k,v){const s=JSON.stringify(v);mem[k]=s;try{localStorage.setItem(k,s)}catch(e){}}
+function load(k,d){try{const r=localStorage.getItem(k)||mem[k];return r?JSON.parse(r):d}catch(e){return d}}
+
+/* ===== DATA AWAL ===== */
+const DEF_F=[
+{id:1,title:'Bus Kunjungan FITKES',plate:'D 7821 AA',driver:'Bpk. Dedi Kurniawan',driverPhone:'0812-3456-7890',departure:'09 Des 2026, 07:30 WIB',returnTime:'09 Des 2026, 17:00 WIB',purpose:'Kunjungan Lapangan Mahasiswa Keperawatan ke RS Mitra',status:'Berangkat',capacity:'45 Seat',image:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',specs:['AC Central','Audio Video','Reclining Seat','GPS Tracker']},
+{id:2,title:'Minibus Toyota HiAce Commuter',plate:'D 7104 AB',driver:'Bpk. Agus Salim',driverPhone:'0813-9876-5432',departure:'10 Des 2026, 08:00 WIB',returnTime:'10 Des 2026, 16:30 WIB',purpose:'Antar Jemput Narasumber Seminar Kesehatan Nasional',status:'Terjadwal',capacity:'14 Seat',image:'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80',specs:['Diesel Turbo','AC Per Baris','USB Charger','Kamera Mundur']},
+{id:3,title:'MPV Dinas Toyota Innova Zenix',plate:'D 1492 ZN',driver:'Bpk. Rahmat Hidayat',driverPhone:'0857-2233-4455',departure:'09 Des 2026, 09:00 WIB',returnTime:'09 Des 2026, 15:00 WIB',purpose:'Rapat Koordinasi Dinas Kesehatan Provinsi',status:'Berangkat',capacity:'7 Seat',image:'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80',specs:['Hybrid Engine','Captain Seat','Asuransi All-Risk','E-Toll Ready']},
+{id:4,title:'Truk Box Logistik & Distribusi',plate:'D 8930 LG',driver:'Bpk. Hendra Wijaya',driverPhone:'0819-1122-3344',departure:'-',returnTime:'-',purpose:'Siap Tugas Distribusi Alat Praktikum & Inventaris',status:'Standby',capacity:'Max 4 Ton',image:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',specs:['Box Aluminium','Troli Angkut','Izin Kir Aktif','GPS Tracker']},
+{id:5,title:'Pick-Up Bak Terbuka Operasional',plate:'D 8211 OP',driver:'Bpk. Slamet Riyadi',driverPhone:'0878-6655-4433',departure:'11 Des 2026, 08:30 WIB',returnTime:'11 Des 2026, 14:00 WIB',purpose:'Pengambilan Logistik & Perlengkapan Kegiatan Pengabdian Masyarakat',status:'Terjadwal',capacity:'Max 1.5 Ton',image:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',specs:['Terpal Penutup','Power Steering','Toolkit Lengkap','Tali Pengaman']},
+{id:6,title:'Unit Ambulans Siaga Medis',plate:'D 9911 MD',driver:'Bpk. Rudi Hartono',driverPhone:'0811-2200-9988',departure:'Siaga 24 Jam',returnTime:'On-Call',purpose:'Siaga Darurat Medis & Evakuasi Kesehatan',status:'Standby',capacity:'1 Pasien + 3 Medis',image:'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=800&q=80',specs:['Brankar Otomatis','Tabung Oksigen','Sirine & Rotator','AED & P3K']}
+];
+const DEF_D=[
+{id:'DRV-01 (SIM B1 Umum)',name:'Bpk. Dedi Kurniawan',phone:'0812-3456-7890',vehicles:[{name:'Bus Kunjungan FITKES',plate:'D 7821 AA'},{name:'Minibus Cadangan Operasional',plate:'D 7012 AC'}],status:'Dalam Perjalanan'},
+{id:'DRV-02 (SIM B1)',name:'Bpk. Agus Salim',phone:'0813-9876-5432',vehicles:[{name:'Minibus Toyota HiAce Commuter',plate:'D 7104 AB'}],status:'Terjadwal'},
+{id:'DRV-03 (SIM A Umum)',name:'Bpk. Rahmat Hidayat',phone:'0857-2233-4455',vehicles:[{name:'MPV Dinas Toyota Innova Zenix',plate:'D 1492 ZN'},{name:'Sedan Operasional Pimpinan',plate:'D 1005 P'}],status:'Dalam Perjalanan'},
+{id:'DRV-04 (SIM B2 Umum)',name:'Bpk. Hendra Wijaya',phone:'0819-1122-3344',vehicles:[{name:'Truk Box Logistik & Distribusi',plate:'D 8930 LG'}],status:'Siaga / Standby'},
+{id:'DRV-05 (SIM A)',name:'Bpk. Slamet Riyadi',phone:'0878-6655-4433',vehicles:[{name:'Pick-Up Bak Terbuka Operasional',plate:'D 8211 OP'}],status:'Terjadwal'},
+{id:'DRV-06 (SIM A Umum)',name:'Bpk. Rudi Hartono',phone:'0811-2200-9988',vehicles:[{name:'Unit Ambulans Siaga Medis',plate:'D 9911 MD'}],status:'Siaga / Standby'}
+];
+const DEF_R=[
+{id:'TIKET-001',reporter:'Bpk. Hendra Wijaya',location:'Truk Box Logistik (D 8930 LG)',description:'Lampu sein kiri belakang redup dan perlu penggantian bohlam.',time:'Hari ini, 09:15 WIB',status:'Dalam Proses'},
+{id:'TIKET-002',reporter:'Ibu Siti Aminah (TU)',location:'AC Ruang Rapat Dekanat FITKES',description:'AC kurang dingin dan mengeluarkan suara berdengung.',time:'Kemarin, 14:20 WIB',status:'Selesai'}
+];
+let facilitiesData=load(KEY.F,DEF_F), driversData=load(KEY.D,DEF_D), damageReportsData=load(KEY.R,DEF_R);
+isAdminLoggedIn=Boolean(load(KEY.A,false));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function persistAll(){save(KEY.F,facilitiesData);save(KEY.D,driversData);save(KEY.R,damageReportsData);syncDropdowns()}
+function refreshAll(){persistAll();renderFacilities(getFilter());renderInventory();renderDamageReports()}
+function syncDropdowns(){
+  const a=$('pinjamFasilitas'),b=$('pinjamSopir'); if(!a||!b)return;
+  const va=a.value,vb=b.value;
+  a.innerHTML=facilitiesData.map(f=>`<option value="${esc(f.title)}">${esc(f.title)} (${esc(f.plate)})</option>`).join('');
+  b.innerHTML=driversData.map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');
+  if([...a.options].some(o=>o.value===va))a.value=va;
+  if([...b.options].some(o=>o.value===vb))b.value=vb;
+}
+function resetAllSavedData(){facilitiesData=clone(DEF_F);driversData=clone(DEF_D);damageReportsData=clone(DEF_R);refreshAll();showToast('Seluruh data dikembalikan ke pengaturan awal.')}
+
+/* ===== TOAST & KONFIRMASI ===== */
+function showToast(msg,type='success'){
+  const c=$('toastContainer'),w=type==='warning',t=document.createElement('div');
+  t.className=`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold transition-all duration-300 ${w?'bg-amber-50 text-amber-900 border-amber-200':'bg-slate-900 text-white border-slate-700'}`;
+  t.innerHTML=`<i class="fa-solid ${w?'fa-triangle-exclamation text-amber-600':'fa-circle-check text-emerald-400'} text-base shrink-0"></i><span class="flex-1">${esc(msg)}</span>`;
+  c.appendChild(t);setTimeout(()=>{t.classList.add('opacity-0','translate-y-2');setTimeout(()=>t.remove(),300)},3500);
+}
+let pendingDelete=null;
+function confirmDelete(key,fn){
+  if(pendingDelete===key){pendingDelete=null;fn();return}
+  pendingDelete=key;showToast('Klik tombol sekali lagi untuk konfirmasi.','warning');
+  setTimeout(()=>{if(pendingDelete===key)pendingDelete=null},4000);
+}
+
+/* ===== HERO SLIDER ===== */
+const SLIDES=[
+{img:'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80',badge:'Fakultas Ilmu Kesehatan • Unjani',bc:'bg-primary-500/20 text-primary-300 border-primary-400/30',a:'Armada FITKES untuk ',b:'Pelayanan Prima',g:'from-primary-400 to-cyan-300',p:'Penjadwalan kendaraan, penugasan pengemudi, dan pelaporan kerusakan sarana Fakultas Ilmu Kesehatan Unjani yang transparan dan real-time.',cta:'<a href="#fasilitas" class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-white font-semibold text-sm shadow-lg flex items-center gap-2">Lihat Jadwal Armada <i class="fa-solid fa-arrow-right"></i></a><button onclick="guarded(\'modalPinjam\')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm backdrop-blur-md border border-white/20">Jadwalkan Kendaraan</button>'},
+{img:'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1920&q=80',badge:'<i class="fa-solid fa-id-card"></i> Data Pengemudi',bc:'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',a:'Sopir Terdaftar & ',b:'Penugasan Armada',g:'from-emerald-400 to-teal-300',p:'Lihat siapa pengemudi yang bertugas, kendaraan yang dipegang, dan status tugasnya secara langsung.',cta:'<a href="#inventaris" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg flex items-center gap-2">Lihat Data Sopir <i class="fa-solid fa-list-check"></i></a>'},
+{img:'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1920&q=80',badge:'<i class="fa-solid fa-bolt"></i> Layanan Cepat & Tanggap',bc:'bg-amber-500/20 text-amber-300 border-amber-400/30',a:'Pelaporan Kerusakan ',b:'Instan',g:'from-amber-300 to-orange-400',p:'Laporkan kendala kendaraan atau fasilitas FITKES hanya dalam hitungan detik dari perangkat Anda.',cta:'<button onclick="openModal(\'modalLapor\')" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg flex items-center gap-2"><i class="fa-solid fa-wrench"></i> Buat Laporan Sekarang</button>'}
+];
+let cur=0,timer;
+function buildSlider(){
+  $('slidesBox').innerHTML=SLIDES.map((s,i)=>`
+  <div class="slide absolute inset-0 transition-opacity duration-700 ${i?'opacity-0 z-0 pointer-events-none':'opacity-100 z-10'}">
+    <img src="${s.img}" onerror="this.onerror=null;this.src='https://placehold.co/1920x800/1e293b/ffffff?text=ARMADA-FITKES+UNJANI'" alt="" class="w-full h-full object-cover transition-transform duration-[6000ms]">
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30"></div>
+    <div class="absolute inset-0 flex items-center"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"><div class="max-w-2xl space-y-5">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-sm ${s.bc}">${s.badge}</span>
+      <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">${s.a}<span class="text-transparent bg-clip-text bg-gradient-to-r ${s.g}">${s.b}</span></h2>
+      <p class="text-sm sm:text-lg text-slate-300 leading-relaxed">${s.p}</p>
+      <div class="pt-2 flex flex-wrap gap-3">${s.cta}</div>
+    </div></div></div>
+  </div>`).join('');
+  $('sliderDots').innerHTML=SLIDES.map((_,i)=>`<button onclick="goToSlide(${i})" class="dot h-2.5 rounded-full transition-all duration-300" aria-label="Slide ${i+1}"></button>`).join('');
+  updateSlider(0);
+}
+function updateSlider(n){
+  document.querySelectorAll('.slide').forEach((s,i)=>{
+    const on=i===n;
+    s.classList.toggle('opacity-100',on);s.classList.toggle('z-10',on);
+    s.classList.toggle('opacity-0',!on);s.classList.toggle('z-0',!on);s.classList.toggle('pointer-events-none',!on);
+    s.querySelector('img').classList.toggle('scale-105',on);
+  });
+  document.querySelectorAll('.dot').forEach((d,i)=>{d.className=`dot h-2.5 rounded-full transition-all duration-300 ${i===n?'w-10 bg-primary-500':'w-2.5 bg-white/40 hover:bg-white/70'}`});
+  $('slideCounter').textContent=String(n+1).padStart(2,'0');cur=n;
+}
+const nextSlide=()=>updateSlider((cur+1)%SLIDES.length);
+const prevSlide=()=>updateSlider((cur-1+SLIDES.length)%SLIDES.length);
+function resetTimer(){clearInterval(timer);timer=setInterval(nextSlide,5500)}
+function goToSlide(i){updateSlider(i);resetTimer()}
+
+/* ===== RENDER STATISTIK ===== */
+function renderStats(){
+  const c=s=>facilitiesData.filter(f=>f.status===s).length;
+  const cards=[['fa-car-side text-primary-600','Total Armada',facilitiesData.length],['fa-route text-amber-500','Berangkat',c('Berangkat')],['fa-clock text-blue-600','Terjadwal',c('Terjadwal')],['fa-circle-check text-emerald-600','Standby',c('Standby')],['fa-screwdriver-wrench text-red-500','Laporan Terbuka',damageReportsData.filter(d=>d.status!=='Selesai').length]];
+  $('statsGrid').innerHTML=cards.map((x,i)=>`<div class="bg-white rounded-2xl p-4 shadow-xl shadow-slate-200/60 border border-slate-100 ${i===4?'col-span-2 lg:col-span-1':''}"><p class="text-xs text-slate-500 font-medium"><i class="fa-solid ${x[0]} mr-1"></i>${x[1]}</p><h3 class="text-2xl font-extrabold mt-1">${x[2]}</h3></div>`).join('');
+}
+
+/* ===== RENDER ARMADA ===== */
+function renderFacilities(filter='all'){
+  renderStats();
+  document.querySelectorAll('#categoryFilters .filter-btn').forEach(b=>{
+    const on=b.dataset.filter===filter;
+    b.classList.toggle('active',on);
+    b.classList.toggle('bg-primary-600',on);b.classList.toggle('text-white',on);b.classList.toggle('border-primary-600',on);
+    b.classList.toggle('bg-white',!on);b.classList.toggle('text-slate-600',!on);b.classList.toggle('border-slate-200',!on);
+  });
+  const grid=$('facilityGrid');
+  const list=filter==='all'?facilitiesData:facilitiesData.filter(f=>f.status===filter);
+  if(!list.length){grid.innerHTML=`<div class="col-span-full py-12 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">Tidak ada armada dengan status "${esc(filter)}".</div>`;return}
+  grid.innerHTML=list.map(it=>{
+    let badge='bg-emerald-500/90 text-white',ic='fa-circle-check';
+    if(it.status==='Berangkat'){badge='bg-amber-500/95 text-slate-950';ic='fa-route'}
+    else if(it.status==='Terjadwal'){badge='bg-blue-600/90 text-white';ic='fa-clock'}
+    return `
+    <div class="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+      <div class="relative h-48 overflow-hidden bg-slate-100">
+        <img src="${esc(it.image)}" onerror="this.onerror=null;this.src='https://placehold.co/800x500/1e293b/ffffff?text='+encodeURIComponent(this.alt)" alt="${esc(it.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+        <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-900/85 text-white backdrop-blur-md border border-white/15">${esc(it.plate)}</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md flex items-center gap-1.5 ${badge}"><i class="fa-solid ${ic} text-[10px]"></i> ${esc(it.status)}</span>
+        </div>
+        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-primary-600 flex items-center justify-center text-xs border border-white/30"><i class="fa-solid fa-id-card"></i></div>
+            <div><p class="text-[10px] text-slate-300 leading-none">Sopir Bertugas</p><p class="text-xs font-bold leading-tight">${esc(it.driver)}</p></div>
+          </div>
+          <span class="text-[11px] font-semibold bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg">${esc(it.capacity)}</span>
+        </div>
+      </div>
+      <div class="p-5 flex-1 flex flex-col">
+        <h3 class="text-lg font-bold text-slate-900 group-hover:text-primary-600 transition-colors">${esc(it.title)}</h3>
+        <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-2"><span class="text-slate-500 font-medium flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-plane-departure text-primary-600"></i> Berangkat:</span><span class="font-bold text-slate-800 text-right">${esc(it.departure)}</span></div>
+          <div class="flex items-start justify-between gap-2 border-t border-slate-200/70 pt-2"><span class="text-slate-500 font-medium flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-plane-arrival text-emerald-600"></i> Pulang:</span><span class="font-bold text-slate-800 text-right">${esc(it.returnTime)}</span></div>
+        </div>
+        <div class="mt-3 flex-1"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keperluan Perjalanan</p><p class="text-sm text-slate-700 font-medium mt-0.5 line-clamp-2">${esc(it.purpose)}</p></div>
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+          <button onclick="showFacilityDetail(${it.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Detail Armada</button>
+          <button onclick="quickBookById(${it.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700"><i class="fa-solid fa-calendar-plus mr-1"></i> Jadwalkan</button>
+        </div>
+        ${isAdminLoggedIn?`
+        <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between gap-1.5 flex-wrap">
+          <button onclick="openVehicleForm(${it.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"><i class="fa-solid fa-pen-to-square"></i> Edit Data &amp; Foto</button>
+          <button onclick="confirmDelete('v${it.id}',()=>deleteVehicle(${it.id}))" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"><i class="fa-solid fa-trash"></i></button>
+          <div class="flex gap-1">
+            <button onclick="updateVehicleStatus(${it.id},'Berangkat')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">Berangkat</button>
+            <button onclick="updateVehicleStatus(${it.id},'Terjadwal')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-blue-100 text-blue-800 hover:bg-blue-200">Terjadwal</button>
+            <button onclick="updateVehicleStatus(${it.id},'Standby')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Standby</button>
+          </div>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== RENDER SOPIR ===== */
+function renderInventory(){
+  const q=$('searchInventory').value.toLowerCase(),st=$('filterCondition').value,tb=$('inventoryTableBody');
+  const list=driversData.map((drv,i)=>({drv,i})).filter(({drv})=>{
+    const vt=drv.vehicles.map(v=>`${v.name} ${v.plate}`).join(' ').toLowerCase();
+    return (drv.name.toLowerCase().includes(q)||drv.id.toLowerCase().includes(q)||vt.includes(q))&&(st==='all'||drv.status===st);
+  });
+  if(!list.length){tb.innerHTML='<tr><td colspan="6" class="py-8 text-center text-slate-500">Data sopir atau armada tidak ditemukan.</td></tr>';return}
+  tb.innerHTML=list.map(({drv,i})=>{
+    let bc='bg-emerald-50 text-emerald-700 border-emerald-200';
+    if(drv.status==='Dalam Perjalanan')bc='bg-amber-50 text-amber-700 border-amber-200';
+    if(drv.status==='Terjadwal')bc='bg-blue-50 text-blue-700 border-blue-200';
+    return `<tr class="hover:bg-slate-50/80">
+      <td class="py-4 px-5 font-mono text-xs font-semibold text-slate-600">${esc(drv.id)}</td>
+      <td class="py-4 px-5"><div class="font-bold text-slate-900">${esc(drv.name)}</div><div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone text-[10px] mr-1 text-primary-500"></i>${esc(drv.phone)}</div></td>
+      <td class="py-4 px-5"><div class="flex flex-wrap gap-1.5">${drv.vehicles.map(v=>`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"><i class="fa-solid fa-car-side text-primary-600 text-[11px]"></i>${esc(v.name)}<span class="font-mono font-bold text-[11px] text-slate-500">(${esc(v.plate)})</span></span>`).join('')}</div></td>
+      <td class="py-4 px-5 text-center font-bold text-slate-800">${drv.vehicles.length} Unit</td>
+      <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${bc}">${esc(drv.status)}</span></td>
+      <td class="py-4 px-5 text-right whitespace-nowrap space-x-2">
+        ${isAdminLoggedIn?`<button onclick="openDriverForm(${i})" class="text-xs font-semibold text-indigo-600 hover:underline">Edit</button><button onclick="confirmDelete('d${i}',()=>deleteDriver(${i}))" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>`:''}
+        <button onclick="assignDriverByIndex(${i})" class="text-xs font-semibold text-primary-600 hover:underline">Tugaskan Sopir</button>
+      </td></tr>`;
+  }).join('');
+}
+
+/* ===== RENDER LAPORAN ===== */
+function renderDamageReports(){
+  const q=($('searchDamageReport').value||'').toLowerCase().trim(),tb=$('damageReportsList');
+  const list=damageReportsData.map((item,i)=>({item,i})).filter(({item})=>!q||[item.id,item.reporter,item.location,item.description,item.status].some(x=>String(x||'').toLowerCase().includes(q)));
+  $('excelTotalRows').textContent=list.length;
+  if(!list.length){tb.innerHTML='<tr><td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100 text-slate-400">1</td><td colspan="7" class="py-8 px-4 text-center text-slate-500">Tidak ada data laporan yang sesuai.</td></tr>';return}
+  tb.innerHTML=list.map(({item,i},r)=>{
+    let bc='bg-amber-50 text-amber-800 border-amber-300',ic='fa-clock';
+    if(item.status==='Selesai'){bc='bg-emerald-50 text-emerald-800 border-emerald-300';ic='fa-circle-check'}
+    else if(item.status==='Dalam Proses'){bc='bg-blue-50 text-blue-800 border-blue-300';ic='fa-screwdriver-wrench'}
+    return `<tr class="hover:bg-sky-50/70">
+      <td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100/80 text-slate-500 select-none">${r+1}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 font-mono text-xs font-bold whitespace-nowrap">${esc(item.id)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 font-medium whitespace-nowrap">${esc(item.reporter)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 font-semibold">${esc(item.location)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 text-slate-700 min-w-[220px]">${esc(item.description)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 text-xs text-slate-600 whitespace-nowrap">${esc(item.time)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-semibold border inline-flex items-center gap-1.5 ${bc}"><i class="fa-solid ${ic} text-[10px]"></i> ${esc(item.status)}</span></td>
+      <td class="py-2.5 px-3.5 text-center whitespace-nowrap">${isAdminLoggedIn?`<div class="inline-flex items-center gap-1.5">
+        <button onclick="updateTicketStatus(${i},'Dalam Proses')" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Proses</button>
+        <button onclick="updateTicketStatus(${i},'Selesai')" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">Selesai</button>
+        <button onclick="confirmDelete('t${i}',()=>deleteTicket(${i}))" class="px-2.5 py-1 rounded text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"><i class="fa-solid fa-trash"></i></button></div>`:'<span class="text-xs text-slate-400 italic">Khusus Admin</span>'}</td></tr>`;
+  }).join('');
+}
+
+/* ===== MODAL ===== */
+function openModal(id){const m=$(id);if(m){m.classList.remove('hidden');m.classList.add('flex')}}
+function closeModal(id){const m=$(id);if(m){m.classList.add('hidden');m.classList.remove('flex')}}
+function guarded(id){
+  if(!isAdminLoggedIn){showToast('Penjadwalan hanya dapat dilakukan Admin. Silakan login.','warning');openModal('modalLoginAdmin');return}
+  openModal(id);
+}
+function shell(id,color,icon,title,sub,body,maxw='max-w-lg'){
+  return `<div id="${id}" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl ${maxw} w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-${color}-50 text-${color}-600 flex items-center justify-center"><i class="fa-solid ${icon}"></i></div>
+        <div><h3 class="text-lg font-bold text-slate-900">${title}</h3><p class="text-xs text-slate-500">${sub}</p></div></div>
+        <button onclick="closeModal('${id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>${body}</div></div>`;
+}
+const fld=(id,label,extra='',type='text')=>`<div><label class="lbl">${label}</label><input type="${type}" id="${id}" required class="inp" ${extra}></div>`;
+const foot=(id,label,color)=>`<div class="pt-3 flex justify-end gap-2 border-t border-slate-100"><button type="button" onclick="closeModal('${id}')" class="btn-x">Batal</button><button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-${color}-600 hover:bg-${color}-700">${label}</button></div>`;
+function buildModals(){
+  $('modalRoot').innerHTML=
+  shell('modalPinjam','primary','fa-route','Penjadwalan Keberangkatan Kendaraan','Isi jadwal, keperluan, dan penugasan sopir',`
+    <form id="formPinjam" class="mt-5 space-y-4">
+      <div class="grid sm:grid-cols-2 gap-3">${fld('pinjamNama','Nama Pemohon / Unit','placeholder="Contoh: Ahmad Fauzi (Prodi Keperawatan)"')}
+        <div><label class="lbl">Nama Sopir Bertugas</label><select id="pinjamSopir" required class="inp"></select></div></div>
+      <div><label class="lbl">Pilih Armada</label><select id="pinjamFasilitas" required class="inp"></select></div>
+      <div class="grid sm:grid-cols-2 gap-3">${fld('pinjamBerangkat','Jadwal Berangkat','','datetime-local')}${fld('pinjamPulang','Estimasi Pulang','','datetime-local')}</div>
+      ${fld('pinjamKeperluan','Keperluan & Tujuan','placeholder="Contoh: Praktik Klinik ke RSUD Cibabat"')}
+      ${foot('modalPinjam','Simpan Jadwal','primary')}</form>`)+
+  shell('modalLapor','amber','fa-triangle-exclamation','Lapor Kerusakan','Terbuka untuk seluruh civitas FITKES',`
+    <form id="formLapor" class="mt-5 space-y-4">
+      ${fld('laporNama','Nama Pelapor','placeholder="Masukkan nama Anda"')}
+      ${fld('laporLokasi','Lokasi / Aset Bermasalah','placeholder="Contoh: AC Ruang Kuliah / Mobil D 7104 AB"')}
+      <div><label class="lbl">Deskripsi Kerusakan</label><textarea id="laporDeskripsi" rows="3" required placeholder="Jelaskan detail kendala..." class="inp"></textarea></div>
+      ${foot('modalLapor','Kirim Laporan','amber')}</form>`)+
+  shell('modalDetail','primary','fa-car-side','Detail Armada','Informasi lengkap kendaraan','<div id="detailBody"></div>','max-w-xl')+
+  shell('modalEditVehicle','indigo','fa-pen-to-square','<span id="vehTitle">Edit Data & Gambar</span>','Perubahan tersimpan otomatis',`
+    <form id="formEditVehicle" class="mt-5 space-y-4"><input type="hidden" id="editVehicleId">
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"><label class="lbl">Gambar Kendaraan</label>
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+          <img id="editVehicleImagePreview" src="" onerror="this.onerror=null;this.src='https://placehold.co/400x250/1e293b/ffffff?text=Preview'" class="w-full sm:w-44 h-28 object-cover rounded-xl border bg-white shrink-0" alt="">
+          <div class="flex-1 w-full space-y-2.5">
+            <div><span class="text-[11px] font-semibold text-slate-600 block mb-1">Upload gambar (JPG/PNG/WEBP):</span><input type="file" id="editVehicleImageFile" accept="image/*" class="block w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 cursor-pointer"></div>
+            <div><span class="text-[11px] font-semibold text-slate-600 block mb-1">Atau URL gambar:</span><input type="text" id="editVehicleImageUrl" placeholder="https://..." class="inp !py-2 !text-xs"></div>
+          </div></div></div>
+      <div class="grid sm:grid-cols-2 gap-3">${fld('editVehicleTitle','Nama Armada')}${fld('editVehiclePlate','Nomor Polisi','class="inp font-mono"')}</div>
+      <div class="grid sm:grid-cols-3 gap-3">${fld('editVehicleDriver','Sopir Bertugas')}${fld('editVehicleCapacity','Kapasitas')}
+        <div><label class="lbl">Status</label><select id="editVehicleStatus" class="inp"><option>Standby</option><option>Terjadwal</option><option>Berangkat</option></select></div></div>
+      <div class="grid sm:grid-cols-2 gap-3">${fld('editVehicleDeparture','Jadwal Berangkat')}${fld('editVehicleReturn','Estimasi Pulang')}</div>
+      ${fld('editVehiclePurpose','Keperluan Perjalanan')}
+      ${fld('editVehicleSpecs','Spesifikasi (pisahkan koma)','placeholder="AC Central, GPS Tracker"')}
+      ${foot('modalEditVehicle','Simpan Perubahan','indigo')}</form>`,'max-w-2xl')+
+  shell('modalEditDriver','emerald','fa-id-card','<span id="drvTitle">Edit Data Sopir</span>','Perubahan tersimpan otomatis',`
+    <form id="formEditDriver" class="mt-5 space-y-4"><input type="hidden" id="editDriverIndex">
+      ${fld('editDriverIdCode','ID & Jenis SIM','placeholder="DRV-07 (SIM A)"')}
+      <div class="grid sm:grid-cols-2 gap-3">${fld('editDriverName','Nama Lengkap')}${fld('editDriverPhone','No. Telepon / WA')}</div>
+      <div><label class="lbl">Status Tugas</label><select id="editDriverStatus" class="inp"><option>Siaga / Standby</option><option>Terjadwal</option><option>Dalam Perjalanan</option></select></div>
+      <div><label class="lbl">Kendaraan (Format: Nama (Plat), ...)</label><textarea id="editDriverVehicles" rows="2" required placeholder="Bus Kunjungan (D 7821 AA), Minibus (D 7012 AC)" class="inp"></textarea></div>
+      ${foot('modalEditDriver','Simpan Sopir','emerald')}</form>`)+
+  shell('modalLoginAdmin','primary','fa-user-shield','Login Administrator','Masuk untuk mengelola jadwal, sopir, dan laporan',`
+    <form id="formLoginAdmin" class="mt-5 space-y-4">
+      ${fld('adminUsername','Username Admin','placeholder="admin"')}${fld('adminPassword','Password Admin','placeholder="••••••••"','password')}
+      <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+        <span>Demo: <strong>admin</strong> / <strong>admin123</strong></span><button type="button" onclick="fillDemoAdmin()" class="font-semibold text-primary-600 hover:underline">Isi Otomatis</button></div>
+      ${foot('modalLoginAdmin','Masuk Admin','primary')}</form>`,'max-w-md');
+}
+
+/* ===== DETAIL & PENJADWALAN ===== */
+function showFacilityDetail(id){
+  const it=facilitiesData.find(f=>f.id===id);if(!it)return;
+  $('detailBody').innerHTML=`
+    <div class="mt-5 rounded-2xl overflow-hidden relative h-44 bg-slate-900"><img src="${esc(it.image)}" onerror="this.onerror=null;this.src='https://placehold.co/800x500/1e293b/ffffff?text='+encodeURIComponent(this.alt)" alt="${esc(it.title)}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+      <div class="absolute bottom-3 left-4 text-white"><span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-primary-600">${esc(it.plate)}</span><h4 class="text-lg font-extrabold mt-1">${esc(it.title)}</h4></div></div>
+    <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+      <div class="p-3 rounded-xl bg-slate-50 border"><p class="text-slate-500">Sopir Penanggung Jawab</p><p class="font-bold text-slate-900 mt-0.5">${esc(it.driver)}</p><p class="text-slate-500 mt-0.5">${esc(it.driverPhone)}</p></div>
+      <div class="p-3 rounded-xl bg-slate-50 border"><p class="text-slate-500">Kapasitas & Status</p><p class="font-bold text-slate-900 mt-0.5">${esc(it.capacity)}</p><p class="text-primary-600 font-semibold mt-0.5">${esc(it.status)}</p></div></div>
+    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Kelengkapan Armada</p>
+    <div class="flex flex-wrap gap-2">${(it.specs||[]).map(s=>`<span class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border"><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>${esc(s)}</span>`).join('')}</div>
+    <div class="pt-4 mt-4 border-t flex justify-end gap-2"><button onclick="closeModal('modalDetail')" class="btn-x">Tutup</button>
+    <button onclick="closeModal('modalDetail');quickBookById(${it.id})" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700">Jadwalkan Armada Ini</button></div>`;
+  openModal('modalDetail');
+}
+function quickBook(title,driver=''){
+  if(!isAdminLoggedIn){showToast('Penjadwalan hanya dapat dilakukan Admin.','warning');openModal('modalLoginAdmin');return}
+  syncDropdowns();
+  $('pinjamFasilitas').value=title;
+  if(driver&&[...$('pinjamSopir').options].some(o=>o.value===driver))$('pinjamSopir').value=driver;
+  openModal('modalPinjam');
+}
+function quickBookById(id){const v=facilitiesData.find(f=>f.id===id);if(v)quickBook(v.title,v.driver)}
+function assignDriverByIndex(i){const d=driversData[i];if(d)quickBook(d.vehicles[0]?.name||'',d.name)}
+
+/* ===== ADMIN ===== */
+function fillDemoAdmin(){$('adminUsername').value='admin';$('adminPassword').value='admin123'}
+function handleAdminAuthClick(){isAdminLoggedIn?logoutAdmin():openModal('modalLoginAdmin')}
+function logoutAdmin(){isAdminLoggedIn=false;save(KEY.A,false);updateAdminUI();showToast('Anda keluar dari mode Administrator.')}
+function updateAdminUI(){
+  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdminLoggedIn));
+  document.querySelectorAll('.adminBtn').forEach(b=>{
+    const m=b.classList.contains('col-span-2');
+    b.className=`adminBtn ${m?'col-span-2 w-full py-2.5 text-xs':'px-4 py-2.5 text-sm'} font-semibold rounded-xl border flex items-center justify-center gap-2 `+(isAdminLoggedIn?'text-emerald-700 bg-emerald-50 border-emerald-200':'text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-200');
+    b.innerHTML=isAdminLoggedIn?'<i class="fa-solid fa-user-check"></i> <span>Admin Aktif (Keluar)</span>':'<i class="fa-solid fa-user-shield text-primary-600"></i> <span>Login Admin</span>';
+  });
+  $('adminBanner').classList.toggle('hidden',!isAdminLoggedIn);
+  renderFacilities(getFilter());renderInventory();renderDamageReports();
+}
+
+/* ===== CRUD ===== */
+function updateVehicleStatus(id,s){
+  const v=facilitiesData.find(f=>f.id===id);if(!v)return;
+  v.status=s;
+  if(s==='Standby'){v.departure='-';v.returnTime='-';v.purpose='Siap Tugas Operasional';delete v.departISO;delete v.returnISO}
+  refreshAll();showToast(`Status ${v.title} diubah menjadi "${s}".`);
+}
+function updateTicketStatus(i,s){if(!damageReportsData[i])return;damageReportsData[i].status=s;refreshAll();showToast(`Status ${damageReportsData[i].id} menjadi "${s}".`)}
+function deleteVehicle(id){facilitiesData=facilitiesData.filter(f=>f.id!==id);refreshAll();showToast('Armada dihapus.')}
+function deleteDriver(i){driversData.splice(i,1);refreshAll();showToast('Data sopir dihapus.')}
+function deleteTicket(i){damageReportsData.splice(i,1);refreshAll();showToast('Laporan dihapus.')}
+
+function openVehicleForm(id){
+  if(!isAdminLoggedIn){openModal('modalLoginAdmin');return}
+  const it=id?facilitiesData.find(f=>f.id===id):null;
+  if(id&&!it)return;
+  const d=it||{title:'',plate:'',driver:'',capacity:'',status:'Standby',departure:'-',returnTime:'-',purpose:'',specs:[],image:'https://placehold.co/800x500/1e293b/ffffff?text=Armada+Baru'};
+  pendingImg='';
+  $('vehTitle').textContent=it?'Edit Data & Gambar Kendaraan':'Tambah Armada Baru';
+  $('editVehicleId').value=id||0;
+  $('editVehicleTitle').value=d.title;$('editVehiclePlate').value=d.plate;$('editVehicleDriver').value=d.driver;
+  $('editVehicleCapacity').value=d.capacity;$('editVehicleStatus').value=d.status;
+  $('editVehicleDeparture').value=d.departure;$('editVehicleReturn').value=d.returnTime;$('editVehiclePurpose').value=d.purpose;
+  $('editVehicleSpecs').value=(d.specs||[]).join(', ');
+  $('editVehicleImageFile').value='';
+  $('editVehicleImageUrl').value=d.image.startsWith('data:')||!it?'':d.image;
+  $('editVehicleImagePreview').src=d.image;
+  openModal('modalEditVehicle');
+}
+function openDriverForm(i){
+  if(!isAdminLoggedIn){openModal('modalLoginAdmin');return}
+  const d=i>=0?driversData[i]:{id:'',name:'',phone:'',status:'Siaga / Standby',vehicles:[]};
+  if(i>=0&&!d)return;
+  $('drvTitle').textContent=i>=0?'Edit Data Sopir & Armada':'Tambah Sopir Baru';
+  $('editDriverIndex').value=i;$('editDriverIdCode').value=d.id;$('editDriverName').value=d.name;$('editDriverPhone').value=d.phone;
+  $('editDriverStatus').value=d.status;$('editDriverVehicles').value=d.vehicles.map(v=>`${v.name} (${v.plate})`).join(', ');
+  openModal('modalEditDriver');
+}
+
+/* ===== JADWAL: KONFLIK ===== */
+function findScheduleConflict(armada,sopir,s,e,skipTitle){
+  const S=new Date(s).getTime(),E=new Date(e).getTime();
+  for(const f of facilitiesData){
+    if(!f.departISO||!f.returnISO)continue;
+    const fs=new Date(f.departISO).getTime(),fe=new Date(f.returnISO).getTime();
+    if(!(S<fe&&fs<E))continue;
+    if(f.title===armada&&f.title!==skipTitle)return `Armada ${armada} sudah terjadwal pada waktu tersebut.`;
+    if(f.driver===sopir&&f.title!==armada)return `${sopir} sudah bertugas dengan ${f.title} pada waktu tersebut.`;
+  }
+  return '';
+}
+function formatDateTimeID(v){
+  if(!v)return '-';const p=new Date(v);if(isNaN(p))return v;
+  return p.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';
+}
+
+/* ===== EXPORT EXCEL ===== */
+function downloadXls(name,headers,rows){
+  const th=headers.map(h=>`<th style="background:#15803d;color:#fff;border:1px solid #1e293b;padding:6px">${esc(h)}</th>`).join('');
+  const tr=rows.map(r=>'<tr>'+r.map(c=>`<td style="border:1px solid #cbd5e1;padding:5px;vertical-align:top">${esc(c)}</td>`).join('')+'</tr>').join('');
+  const doc=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></body></html>`;
+  try{
+    const url=URL.createObjectURL(new Blob(['\ufeff',doc],{type:'application/vnd.ms-excel;charset=utf-8;'}));
+    const a=document.createElement('a');a.href=url;a.download=`${name}_${new Date().toISOString().slice(0,10)}.xls`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast(`File ${name}.xls berhasil diunduh!`);
+  }catch(e){showToast('Gagal mengunduh file Excel.','warning')}
+}
+function exportSchedulesToExcel(){downloadXls('Jadwal_Armada_FITKES',['No','Kendaraan','Plat','Sopir','Berangkat','Pulang','Keperluan','Status'],facilitiesData.map((f,i)=>[i+1,f.title,f.plate,f.driver,f.departure,f.returnTime,f.purpose,f.status]))}
+function exportDriversToExcel(){downloadXls('Data_Sopir_FITKES',['No','ID & Lisensi','Nama','Telepon','Kendaraan','Status'],driversData.map((d,i)=>[i+1,d.id,d.name,d.phone,d.vehicles.map(v=>`${v.name} (${v.plate})`).join('; '),d.status]))}
+function exportDamageReportsToExcel(){
+  if(!damageReportsData.length){showToast('Tidak ada data laporan untuk diunduh.','warning');return}
+  downloadXls('Laporan_Kerusakan_FITKES',['No','No. Tiket','Nama Pelapor','Lokasi / Aset','Deskripsi Kerusakan','Waktu Laporan','Status'],damageReportsData.map((d,i)=>[i+1,d.id,d.reporter,d.location,d.description,d.time,d.status]));
+}
+
+/* ===== INIT ===== */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildModals();buildSlider();syncDropdowns();updateAdminUI();resetTimer();
+
+  $('nextSlide').onclick=()=>{nextSlide();resetTimer()};
+  $('prevSlide').onclick=()=>{prevSlide();resetTimer()};
+  let tx=0;const sl=$('heroSlider');
+  sl.addEventListener('touchstart',e=>{tx=e.changedTouches[0].screenX},{passive:true});
+  sl.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].screenX;if(d>50){nextSlide();resetTimer()}else if(d<-50){prevSlide();resetTimer()}},{passive:true});
+
+  $('mobileMenuBtn').onclick=()=>$('mobileMenu').classList.toggle('hidden');
+  document.querySelectorAll('#mobileMenu a').forEach(a=>a.addEventListener('click',()=>$('mobileMenu').classList.add('hidden')));
+  document.querySelectorAll('#categoryFilters .filter-btn').forEach(b=>b.addEventListener('click',()=>renderFacilities(b.dataset.filter)));
+  $('searchInventory').addEventListener('input',renderInventory);
+  $('filterCondition').addEventListener('change',renderInventory);
+  $('searchDamageReport').addEventListener('input',renderDamageReports);
+
+  $('editVehicleImageFile').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=ev=>{pendingImg=ev.target.result;$('editVehicleImagePreview').src=pendingImg};r.readAsDataURL(f);
+  });
+  $('editVehicleImageUrl').addEventListener('input',e=>{const v=e.target.value.trim();if(v){pendingImg='';$('editVehicleImagePreview').src=v}});
+
+  $('formEditVehicle').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdminLoggedIn){closeModal('modalEditVehicle');openModal('modalLoginAdmin');return}
+    const id=Number($('editVehicleId').value);
+    let v=facilitiesData.find(f=>f.id===id);
+    if(!v){v={id:Math.max(0,...facilitiesData.map(f=>f.id))+1,driverPhone:'-',image:'https://placehold.co/800x500/1e293b/ffffff?text=Armada+Baru',specs:[]};facilitiesData.push(v)}
+    v.title=$('editVehicleTitle').value.trim();v.plate=$('editVehiclePlate').value.trim();v.driver=$('editVehicleDriver').value.trim();
+    v.capacity=$('editVehicleCapacity').value.trim();v.status=$('editVehicleStatus').value;
+    v.departure=$('editVehicleDeparture').value.trim();v.returnTime=$('editVehicleReturn').value.trim();v.purpose=$('editVehiclePurpose').value.trim();
+    const sp=$('editVehicleSpecs').value.split(',').map(s=>s.trim()).filter(Boolean);if(sp.length)v.specs=sp;
+    const dr=driversData.find(d=>d.name===v.driver);if(dr)v.driverPhone=dr.phone;
+    const url=$('editVehicleImageUrl').value.trim();
+    if(pendingImg)v.image=pendingImg;else if(url)v.image=url;
+    refreshAll();closeModal('modalEditVehicle');showToast(`Data "${v.title}" berhasil disimpan.`);
+  });
+
+  $('formEditDriver').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdminLoggedIn){closeModal('modalEditDriver');openModal('modalLoginAdmin');return}
+    const i=Number($('editDriverIndex').value);
+    let d=driversData[i];
+    if(i<0||!d){d={vehicles:[]};driversData.push(d)}
+    d.id=$('editDriverIdCode').value.trim();d.name=$('editDriverName').value.trim();d.phone=$('editDriverPhone').value.trim();d.status=$('editDriverStatus').value;
+    const pv=$('editDriverVehicles').value.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\(([^)]+)\)$/);return m?{name:m[1].trim(),plate:m[2].trim()}:{name:x,plate:'-'}});
+    if(pv.length)d.vehicles=pv;
+    refreshAll();closeModal('modalEditDriver');showToast(`Data sopir "${d.name}" berhasil disimpan.`);
+  });
+
+  $('formPinjam').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdminLoggedIn){closeModal('modalPinjam');showToast('Hanya Admin yang dapat menyimpan jadwal!','warning');openModal('modalLoginAdmin');return}
+    const s=$('pinjamBerangkat').value,en=$('pinjamPulang').value,armada=$('pinjamFasilitas').value,sopir=$('pinjamSopir').value;
+    if(new Date(en)<=new Date(s)){showToast('Estimasi pulang harus setelah jadwal berangkat.','warning');return}
+    const conflict=findScheduleConflict(armada,sopir,s,en,'');
+    if(conflict){showToast(conflict,'warning');return}
+    const v=facilitiesData.find(f=>f.title===armada);
+    if(v){
+      const dr=driversData.find(d=>d.name===sopir);
+      v.driver=sopir;if(dr)v.driverPhone=dr.phone;
+      v.departure=formatDateTimeID(s);v.returnTime=formatDateTimeID(en);
+      v.purpose=`${$('pinjamKeperluan').value} (Pemohon: ${$('pinjamNama').value})`;
+      v.status='Terjadwal';v.departISO=s;v.returnISO=en;
+    }
+    const d=driversData.find(x=>x.name===sopir);if(d)d.status='Terjadwal';
+    refreshAll();closeModal('modalPinjam');e.target.reset();syncDropdowns();
+    showToast(`Jadwal ${armada} dengan ${sopir} berhasil disimpan!`);
+  });
+
+  $('formLapor').addEventListener('submit',e=>{
+    e.preventDefault();
+    const jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+    const n=String(Math.max(0,...damageReportsData.map(d=>parseInt(String(d.id).replace(/\D/g,''))||0))+1).padStart(3,'0');
+    damageReportsData.unshift({id:`TIKET-${n}`,reporter:$('laporNama').value,location:$('laporLokasi').value,description:$('laporDeskripsi').value,time:`Baru saja (${jam} WIB)`,status:'Menunggu Penanganan'});
+    refreshAll();closeModal('modalLapor');e.target.reset();
+    showToast('Laporan kerusakan berhasil dikirim!','warning');
+    $('laporan').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+
+  $('formLoginAdmin').addEventListener('submit',e=>{
+    e.preventDefault();
+    if($('adminUsername').value.trim()==='admin'&&$('adminPassword').value.trim()==='admin123'){
+      isAdminLoggedIn=true;save(KEY.A,true);updateAdminUI();closeModal('modalLoginAdmin');e.target.reset();
+      showToast('Selamat datang, Administrator!');
+    }else showToast('Username atau password salah! Gunakan admin / admin123.','warning');
+  });
+
+  ['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(id=>{
+    $(id).addEventListener('click',e=>{if(e.target.id===id)closeModal(id)});
+  });
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(closeModal);
+});
+</script>
 </body>
 </html>
