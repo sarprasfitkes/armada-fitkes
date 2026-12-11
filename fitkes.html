@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{primary:{50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a'}}}}}
 </script>
@@ -34,11 +35,12 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
           <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase">UNJANI • Fakultas Ilmu Kesehatan</span>
         </div>
       </a>
-      <nav class="hidden md:flex items-center gap-8">
+      <nav class="hidden md:flex items-center gap-5 lg:gap-8">
         <a href="#beranda" class="text-sm font-semibold text-primary-600">Beranda</a>
         <a href="#fasilitas" class="text-sm font-medium text-slate-600 hover:text-primary-600">Jadwal Kendaraan</a>
         <a href="#inventaris" class="text-sm font-medium text-slate-600 hover:text-primary-600">Data Sopir</a>
         <a href="#laporan" class="text-sm font-medium text-slate-600 hover:text-primary-600">Laporan Kerusakan</a>
+        <button onclick="openPJ()" class="text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Pertanggungjawaban</button>
       </nav>
       <div class="hidden md:flex items-center gap-3">
         <button onclick="openModal('modalLapor')" class="px-4 py-2.5 text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Lapor Kerusakan</button>
@@ -53,6 +55,7 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
     <a href="#fasilitas" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Jadwal Kendaraan</a>
     <a href="#inventaris" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Data Sopir</a>
     <a href="#laporan" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Laporan Kerusakan</a>
+    <button onclick="openPJ();document.getElementById('mobileMenu').classList.add('hidden')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50"><i class="fa-solid fa-file-pdf mr-1.5"></i> Pertanggungjawaban</button>
     <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
       <button onclick="openModal('modalLapor')" class="py-2.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Lapor Rusak</button>
       <button onclick="guarded('modalPinjam')" class="py-2.5 text-xs font-semibold text-white bg-primary-600 rounded-xl"><i class="fa-solid fa-calendar-check mr-1"></i> Jadwalkan</button>
@@ -211,6 +214,7 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
           <li><a href="#fasilitas" class="hover:text-white">Jadwal Armada</a></li>
           <li><a href="#inventaris" class="hover:text-white">Data Sopir</a></li>
           <li><button onclick="guarded('modalPinjam')" class="hover:text-white">Jadwalkan Kendaraan</button></li>
+          <li><button onclick="openPJ()" class="hover:text-white">Pertanggungjawaban (Gambar ke PDF)</button></li>
         </ul>
       </div>
       <div>
@@ -231,6 +235,115 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
 </footer>
 
 <div id="modalRoot"></div>
+
+<!-- ===== MODAL PERTANGGUNGJAWABAN (Gambar → PDF) ===== -->
+<div id="modalPJ" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-8 shadow-2xl border border-slate-100 my-8">
+    <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-file-pdf"></i></div>
+        <div><h3 class="text-lg font-bold text-slate-900">Pertanggungjawaban Perjalanan</h3><p class="text-xs text-slate-500">Ubah foto &amp; bukti (nota, surat tugas, dokumentasi) menjadi satu file PDF</p></div>
+      </div>
+      <button onclick="closeModal('modalPJ')" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div id="pjContext" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2"></div>
+      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full"><i class="fa-solid fa-shield-halved"></i> 100% Privat (diproses di browser)</span>
+    </div>
+
+    <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kiri: unggah & pratinjau -->
+      <div class="lg:col-span-8 space-y-4">
+        <div id="pjDrop" class="bg-white border-2 border-dashed border-slate-300 hover:border-primary-500 rounded-2xl p-6 sm:p-8 text-center transition-all cursor-pointer group">
+          <input type="file" id="pjFile" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+          <input type="file" id="pjCamNative" accept="image/*" capture="environment" class="hidden">
+          <div class="w-14 h-14 bg-primary-50 group-hover:bg-primary-100 text-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <h4 class="text-base font-semibold text-slate-900">Seret &amp; lepas gambar atau gunakan kamera</h4>
+          <p class="text-sm text-slate-500 mt-1 mb-4">Mendukung JPG, PNG, WEBP, atau foto langsung dari kamera HP</p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" id="pjPick" class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm"><i class="fa-solid fa-folder-open"></i> Pilih Gambar</button>
+            <button type="button" id="pjNative" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm"><i class="fa-solid fa-camera"></i> Ambil Foto</button>
+            <button type="button" id="pjLive" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm"><i class="fa-solid fa-video"></i> Kamera Langsung</button>
+          </div>
+        </div>
+
+        <div id="pjBar" class="hidden flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div class="flex items-center gap-2.5">
+            <span id="pjCount" class="bg-primary-100 text-primary-700 font-bold text-sm px-3 py-1 rounded-lg">0 Gambar</span>
+            <span class="text-xs text-slate-500 hidden sm:inline">Urutkan dengan tombol panah atau seret kartu</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="pjAddCam" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-xl"><i class="fa-solid fa-camera"></i> Foto Lagi</button>
+            <button type="button" id="pjAddMore" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:bg-primary-50 px-3 py-2 rounded-xl"><i class="fa-solid fa-plus"></i> Tambah Gambar</button>
+            <button type="button" id="pjClear" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl"><i class="fa-solid fa-trash"></i> Hapus Semua</button>
+          </div>
+        </div>
+
+        <div id="pjGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        <div id="pjEmpty" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center text-sm text-slate-500">Belum ada gambar. Unggah minimal 1 gambar untuk membuat PDF.</div>
+      </div>
+
+      <!-- Kanan: pengaturan -->
+      <div class="lg:col-span-4 lg:sticky lg:top-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100"><i class="fa-solid fa-sliders text-primary-600"></i><h4 class="font-semibold text-slate-900">Pengaturan PDF</h4></div>
+          <div>
+            <label class="lbl" for="pjName">Nama File</label>
+            <div class="relative"><input type="text" id="pjName" value="Pertanggungjawaban_FITKES" class="inp !pr-12"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 select-none">.pdf</span></div>
+          </div>
+          <div>
+            <label class="lbl" for="pjSize">Ukuran Halaman</label>
+            <select id="pjSize" class="inp"><option value="a4" selected>A4 (210 × 297 mm)</option><option value="letter">Letter (216 × 279 mm)</option><option value="fit">Sesuai Ukuran Gambar (Fit)</option></select>
+            <p id="pjFitHint" class="hidden mt-2 text-xs text-primary-700 bg-primary-50 p-2 rounded-lg">Ukuran &amp; orientasi halaman mengikuti dimensi asli tiap gambar.</p>
+          </div>
+          <div id="pjOrient">
+            <label class="lbl">Orientasi</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-v="auto" class="pj-opt"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Otomatis</span></button>
+              <button type="button" data-v="portrait" class="pj-opt"><i class="fa-solid fa-mobile-screen"></i><span>Portrait</span></button>
+              <button type="button" data-v="landscape" class="pj-opt"><i class="fa-solid fa-tablet-screen-button fa-rotate-90"></i><span>Landscape</span></button>
+            </div>
+          </div>
+          <div id="pjMargin">
+            <label class="lbl">Margin</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-v="0" class="pj-opt"><i class="fa-solid fa-expand"></i><span>Tanpa</span></button>
+              <button type="button" data-v="10" class="pj-opt"><i class="fa-regular fa-square"></i><span>10 mm</span></button>
+              <button type="button" data-v="20" class="pj-opt"><i class="fa-solid fa-compress"></i><span>20 mm</span></button>
+            </div>
+          </div>
+          <button type="button" id="pjDownload" disabled class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-xl shadow-md disabled:shadow-none transition-all"><i id="pjDlIcon" class="fa-solid fa-file-arrow-down"></i><span id="pjDlText">Download PDF</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kamera langsung -->
+<div id="pjCamModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col">
+    <div class="px-5 py-4 flex items-center justify-between border-b border-slate-800">
+      <div class="flex items-center gap-2 text-white"><i class="fa-solid fa-camera text-emerald-400"></i><h4 class="font-semibold">Kamera Langsung</h4><span id="pjCamCount" class="hidden text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">0 Foto</span></div>
+      <div class="flex items-center gap-1">
+        <button type="button" id="pjCamSwitch" class="w-9 h-9 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl" title="Ganti kamera"><i class="fa-solid fa-rotate"></i></button>
+        <button type="button" id="pjCamClose" class="w-9 h-9 text-slate-300 hover:text-white hover:bg-rose-600 rounded-xl" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="relative bg-black aspect-[3/4] sm:aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+      <video id="pjVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <canvas id="pjCanvas" class="hidden"></canvas>
+      <div id="pjFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150"></div>
+      <div id="pjCamStatus" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-slate-300 bg-slate-900/80"></div>
+    </div>
+    <div class="p-5 border-t border-slate-800 flex items-center justify-between gap-4">
+      <button type="button" id="pjCamCancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">Batal</button>
+      <button type="button" id="pjShot" disabled class="w-16 h-16 rounded-full bg-white p-1 shadow-lg hover:scale-105 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all" title="Ambil foto"><span class="w-full h-full rounded-full border-2 border-slate-900 bg-emerald-500 flex items-center justify-center text-white text-xl"><i class="fa-solid fa-camera"></i></span></button>
+      <button type="button" id="pjCamDone" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Selesai</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 const $=id=>document.getElementById(id);
@@ -383,6 +496,7 @@ function renderFacilities(filter='all'){
           <button onclick="showFacilityDetail(${it.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Detail Armada</button>
           <button onclick="quickBookById(${it.id})" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700"><i class="fa-solid fa-calendar-plus mr-1"></i> Jadwalkan</button>
         </div>
+        <button onclick="openPJ(${it.id})" class="mt-2 w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"><i class="fa-solid fa-file-pdf mr-1"></i> Pertanggungjawaban</button>
         ${isAdminLoggedIn?`
         <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between gap-1.5 flex-wrap">
           <button onclick="openVehicleForm(${it.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"><i class="fa-solid fa-pen-to-square"></i> Edit Data &amp; Foto</button>
@@ -525,7 +639,8 @@ function showFacilityDetail(id){
       <div class="p-3 rounded-xl bg-slate-50 border"><p class="text-slate-500">Kapasitas & Status</p><p class="font-bold text-slate-900 mt-0.5">${esc(it.capacity)}</p><p class="text-primary-600 font-semibold mt-0.5">${esc(it.status)}</p></div></div>
     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Kelengkapan Armada</p>
     <div class="flex flex-wrap gap-2">${(it.specs||[]).map(s=>`<span class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border"><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>${esc(s)}</span>`).join('')}</div>
-    <div class="pt-4 mt-4 border-t flex justify-end gap-2"><button onclick="closeModal('modalDetail')" class="btn-x">Tutup</button>
+    <div class="pt-4 mt-4 border-t flex flex-wrap justify-end gap-2"><button onclick="closeModal('modalDetail')" class="btn-x">Tutup</button>
+    <button onclick="closeModal('modalDetail');openPJ(${it.id})" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"><i class="fa-solid fa-file-pdf mr-1"></i> Pertanggungjawaban</button>
     <button onclick="closeModal('modalDetail');quickBookById(${it.id})" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700">Jadwalkan Armada Ini</button></div>`;
   openModal('modalDetail');
 }
@@ -726,5 +841,224 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(closeModal);
 });
 </script>
+
+<script>
+/* ===== PERTANGGUNGJAWABAN: GAMBAR → PDF ===== */
+(function(){
+  const g=id=>document.getElementById(id);
+  let images=[], orient='auto', margin=10, dragFrom=null, ctxVehicleId=null;
+  let stream=null, facing='environment', shots=0;
+
+  const OPT_ON=['bg-primary-50','border-primary-600','text-primary-700'], OPT_OFF=['bg-slate-50','border-slate-200','text-slate-700','hover:bg-slate-100'];
+  function setActive(box,val){
+    box.querySelectorAll('.pj-opt').forEach(b=>{
+      const on=b.dataset.v===String(val);
+      b.className='pj-opt flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border text-xs font-medium transition-all '+(on?OPT_ON:OPT_OFF).join(' ');
+    });
+  }
+
+  /* ---- buka modal (dengan/tanpa konteks armada) ---- */
+  window.openPJ=function(vehicleId){
+    const v=vehicleId?facilitiesData.find(f=>f.id===vehicleId):null;
+    const newCtx=v?v.id:null;
+    if(images.length&&newCtx!==ctxVehicleId){images=[];renderGrid();showToast('Daftar gambar dikosongkan karena armada berbeda.','warning')}
+    ctxVehicleId=newCtx;
+    g('pjContext').innerHTML=v
+      ?`<i class="fa-solid fa-car-side text-primary-600 mr-1"></i><strong>${esc(v.title)}</strong> <span class="font-mono">(${esc(v.plate)})</span> • Sopir: ${esc(v.driver)}`
+      :'<i class="fa-solid fa-folder-open text-primary-600 mr-1"></i>Pertanggungjawaban umum (tidak terkait armada tertentu)';
+    g('pjName').value=v?('Pertanggungjawaban_'+v.title+'_'+v.plate).replace(/\s+/g,'_').replace(/[<>:"/\\|?*]+/g,'-'):'Pertanggungjawaban_FITKES';
+    openModal('modalPJ');
+  };
+
+  /* ---- baca file ---- */
+  function readImg(file){
+    return new Promise((res,rej)=>{
+      const r=new FileReader();
+      r.onload=e=>{const im=new Image();im.onload=()=>res({dataUrl:e.target.result,w:im.naturalWidth,h:im.naturalHeight});im.onerror=rej;im.src=e.target.result};
+      r.onerror=rej;r.readAsDataURL(file);
+    });
+  }
+  async function handleFiles(list){
+    if(!list||!list.length)return;
+    let n=0;
+    for(const f of Array.from(list)){
+      if(!f.type.startsWith('image/')){showToast(`"${f.name}" dilewati: bukan gambar.`,'warning');continue}
+      try{const d=await readImg(f);images.push({name:f.name||`Gambar-${images.length+1}.jpg`,type:f.type,dataUrl:d.dataUrl,w:d.w,h:d.h});n++}
+      catch(e){showToast(`Gagal memuat "${f.name}".`,'warning')}
+    }
+    g('pjFile').value='';g('pjCamNative').value='';
+    if(n){renderGrid();showToast(`${n} gambar ditambahkan.`)}
+  }
+
+  /* ---- grid pratinjau ---- */
+  function renderGrid(){
+    const n=images.length,grid=g('pjGrid'),bar=g('pjBar');
+    g('pjCount').textContent=n+' Gambar';
+    g('pjDownload').disabled=!n;
+    bar.classList.toggle('hidden',!n);bar.classList.toggle('flex',!!n);
+    g('pjEmpty').classList.toggle('hidden',!!n);
+    grid.innerHTML='';
+    images.forEach((im,i)=>{
+      const c=document.createElement('div');
+      c.className='group relative bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col cursor-move';
+      c.draggable=true;
+      c.addEventListener('dragstart',e=>{dragFrom=i;c.classList.add('opacity-50');e.dataTransfer.effectAllowed='move'});
+      c.addEventListener('dragend',()=>{dragFrom=null;c.classList.remove('opacity-50')});
+      c.addEventListener('dragover',e=>{e.preventDefault();c.classList.add('ring-2','ring-primary-500')});
+      c.addEventListener('dragleave',()=>c.classList.remove('ring-2','ring-primary-500'));
+      c.addEventListener('drop',e=>{
+        e.preventDefault();e.stopPropagation();c.classList.remove('ring-2','ring-primary-500');
+        if(dragFrom!==null&&dragFrom!==i){images.splice(i,0,images.splice(dragFrom,1)[0]);renderGrid()}
+      });
+      c.innerHTML=`
+        <div class="relative aspect-[3/4] bg-slate-100 overflow-hidden">
+          <img src="${im.dataUrl}" alt="${esc(im.name)}" class="w-full h-full object-contain p-1.5">
+          <span class="absolute top-2 left-2 bg-slate-900/80 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Hal ${i+1}</span>
+          <button type="button" data-a="rm" class="absolute top-2 right-2 w-7 h-7 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" title="Hapus"><i class="fa-solid fa-xmark text-xs"></i></button>
+        </div>
+        <div class="p-2 border-t border-slate-100 flex items-center justify-between gap-1">
+          <p class="text-[11px] font-medium text-slate-700 truncate flex-1" title="${esc(im.name)}">${esc(im.name)}</p>
+          <div class="flex shrink-0">
+            <button type="button" data-a="l" ${i===0?'disabled':''} class="w-6 h-6 text-slate-500 hover:text-primary-600 hover:bg-primary-50 disabled:opacity-30 disabled:pointer-events-none rounded-lg"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+            <button type="button" data-a="r" ${i===n-1?'disabled':''} class="w-6 h-6 text-slate-500 hover:text-primary-600 hover:bg-primary-50 disabled:opacity-30 disabled:pointer-events-none rounded-lg"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+          </div>
+        </div>`;
+      c.querySelector('[data-a=rm]').onclick=e=>{e.stopPropagation();images.splice(i,1);renderGrid()};
+      const L=c.querySelector('[data-a=l]'),R=c.querySelector('[data-a=r]');
+      L.onclick=e=>{e.stopPropagation();if(i>0){[images[i-1],images[i]]=[images[i],images[i-1]];renderGrid()}};
+      R.onclick=e=>{e.stopPropagation();if(i<images.length-1){[images[i+1],images[i]]=[images[i],images[i+1]];renderGrid()}};
+      grid.appendChild(c);
+    });
+  }
+
+  /* ---- kamera langsung ---- */
+  const camStatus=(icon,color,title,desc,extra='')=>{
+    g('pjCamStatus').classList.remove('hidden');g('pjCamStatus').classList.add('flex');
+    g('pjCamStatus').innerHTML=`<i class="fa-solid ${icon} text-3xl ${color} mb-2"></i><p class="text-sm font-semibold text-white mb-1">${title}</p>${desc?`<p class="text-xs text-slate-300 max-w-xs mb-3 leading-relaxed">${desc}</p>`:''}${extra}`;
+  };
+  async function startCam(){
+    stopCam();g('pjShot').disabled=true;
+    camStatus('fa-spinner fa-spin','text-emerald-400','Menghubungkan ke kamera...','');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      camStatus('fa-video-slash','text-rose-400','Kamera langsung tidak didukung','Gunakan tombol "Ambil Foto" untuk membuka kamera bawaan HP.');return;
+    }
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      const v=g('pjVideo');v.srcObject=stream;
+      v.onloadedmetadata=()=>{v.play();g('pjCamStatus').classList.add('hidden');g('pjCamStatus').classList.remove('flex');g('pjShot').disabled=false};
+    }catch(err){
+      console.warn('Kamera dibatasi:',err.name||err.message);
+      camStatus('fa-shield-halved','text-amber-400','Izin kamera ditolak / dibatasi','Browser membatasi akses kamera langsung. Gunakan kamera bawaan perangkat.',
+        `<div class="flex flex-wrap justify-center gap-2"><button type="button" id="pjFbNative" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl"><i class="fa-solid fa-camera mr-1"></i> Buka Kamera Bawaan</button><button type="button" id="pjFbRetry" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-700"><i class="fa-solid fa-rotate mr-1"></i> Coba Lagi</button></div>`);
+      g('pjFbNative').onclick=()=>{closeCam();g('pjCamNative').click()};
+      g('pjFbRetry').onclick=startCam;
+    }
+  }
+  function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}g('pjVideo').srcObject=null}
+  function openCam(){
+    shots=0;g('pjCamCount').classList.add('hidden');
+    g('pjCamModal').classList.remove('hidden');g('pjCamModal').classList.add('flex');startCam();
+  }
+  function closeCam(){
+    stopCam();g('pjCamModal').classList.add('hidden');g('pjCamModal').classList.remove('flex');
+    if(shots>0)showToast(`${shots} foto kamera ditambahkan ke daftar PDF.`);shots=0;
+  }
+  const camOpen=()=>!g('pjCamModal').classList.contains('hidden');
+
+  /* ---- buat & unduh PDF ---- */
+  function prepare(im){
+    return new Promise(res=>{
+      const png=im.type==='image/png',cv=document.createElement('canvas');
+      cv.width=im.w;cv.height=im.h;const cx=cv.getContext('2d');
+      if(!png){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)}
+      const el=new Image();
+      el.onload=()=>{cx.drawImage(el,0,0);res({url:cv.toDataURL(png?'image/png':'image/jpeg',0.92),fmt:png?'PNG':'JPEG'})};
+      el.src=im.dataUrl;
+    });
+  }
+  async function makePdf(){
+    if(!images.length)return;
+    const btn=g('pjDownload'),icon=g('pjDlIcon'),txt=g('pjDlText');
+    btn.disabled=true;icon.className='fa-solid fa-spinner fa-spin';txt.textContent='Memproses PDF...';
+    await new Promise(r=>setTimeout(r,100));
+    try{
+      if(!window.jspdf)throw new Error('jsPDF belum termuat (periksa koneksi internet).');
+      const {jsPDF}=window.jspdf,size=g('pjSize').value;let doc=null;
+      for(let i=0;i<images.length;i++){
+        const im=images[i],p=await prepare(im);
+        if(size==='fit'){
+          const k=0.264583,W=im.w*k,H=im.h*k,o=W>H?'l':'p';
+          if(i===0)doc=new jsPDF({orientation:o,unit:'mm',format:[W,H]});else doc.addPage([W,H],o);
+          doc.addImage(p.url,p.fmt,0,0,W,H);
+        }else{
+          const o=orient==='auto'?(im.w>im.h?'l':'p'):(orient==='landscape'?'l':'p');
+          if(i===0)doc=new jsPDF({orientation:o,unit:'mm',format:size});else doc.addPage(size,o);
+          const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+          const aw=pw-margin*2,ah=ph-margin*2,ir=im.w/im.h;
+          let rw,rh;if(ir>aw/ah){rw=aw;rh=aw/ir}else{rh=ah;rw=ah*ir}
+          doc.addImage(p.url,p.fmt,margin+(aw-rw)/2,margin+(ah-rh)/2,rw,rh);
+        }
+      }
+      let name=(g('pjName').value.trim()||'Pertanggungjawaban_FITKES').replace(/[<>:"/\\|?*]+/g,'-');
+      if(!name.toLowerCase().endsWith('.pdf'))name+='.pdf';
+      doc.save(name);showToast(`"${name}" berhasil diunduh!`);
+    }catch(err){
+      console.error(err);showToast('Gagal membuat PDF. '+(err.message||''),'warning');
+    }finally{
+      btn.disabled=!images.length;icon.className='fa-solid fa-file-arrow-down';txt.textContent='Download PDF';
+    }
+  }
+
+  /* ---- event ---- */
+  document.addEventListener('DOMContentLoaded',()=>{
+    const drop=g('pjDrop');
+    drop.addEventListener('click',()=>g('pjFile').click());
+    g('pjPick').addEventListener('click',e=>{e.stopPropagation();g('pjFile').click()});
+    g('pjNative').addEventListener('click',e=>{e.stopPropagation();g('pjCamNative').click()});
+    g('pjLive').addEventListener('click',e=>{e.stopPropagation();openCam()});
+    g('pjAddCam').addEventListener('click',()=>g('pjCamNative').click());
+    g('pjAddMore').addEventListener('click',()=>g('pjFile').click());
+    g('pjClear').addEventListener('click',()=>{images=[];renderGrid();showToast('Semua gambar dihapus.')});
+    g('pjFile').addEventListener('change',e=>handleFiles(e.target.files));
+    g('pjCamNative').addEventListener('change',e=>handleFiles(e.target.files));
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('border-primary-500','bg-primary-50/50')});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('border-primary-500','bg-primary-50/50'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('border-primary-500','bg-primary-50/50');handleFiles(e.dataTransfer.files)});
+
+    g('pjSize').addEventListener('change',e=>{
+      const fit=e.target.value==='fit';
+      g('pjFitHint').classList.toggle('hidden',!fit);
+      ['pjOrient','pjMargin'].forEach(id=>{g(id).classList.toggle('opacity-50',fit);g(id).classList.toggle('pointer-events-none',fit)});
+    });
+    g('pjOrient').addEventListener('click',e=>{const b=e.target.closest('.pj-opt');if(b){orient=b.dataset.v;setActive(g('pjOrient'),orient)}});
+    g('pjMargin').addEventListener('click',e=>{const b=e.target.closest('.pj-opt');if(b){margin=parseInt(b.dataset.v,10);setActive(g('pjMargin'),margin)}});
+    setActive(g('pjOrient'),orient);setActive(g('pjMargin'),margin);
+
+    g('pjDownload').addEventListener('click',makePdf);
+
+    g('pjCamSwitch').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCam()});
+    g('pjCamClose').addEventListener('click',closeCam);
+    g('pjCamCancel').addEventListener('click',closeCam);
+    g('pjCamDone').addEventListener('click',closeCam);
+    g('pjShot').addEventListener('click',()=>{
+      const v=g('pjVideo');if(!stream||!v.videoWidth)return;
+      const f=g('pjFlash');f.classList.remove('opacity-0');setTimeout(()=>f.classList.add('opacity-0'),120);
+      const cv=g('pjCanvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
+      cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+      const ts=new Date().toTimeString().split(' ')[0].replace(/:/g,'-');
+      images.push({name:`Foto-Kamera-${ts}-${images.length+1}.jpg`,type:'image/jpeg',dataUrl:cv.toDataURL('image/jpeg',0.92),w:cv.width,h:cv.height});
+      shots++;g('pjCamCount').textContent=shots+' Foto';g('pjCamCount').classList.remove('hidden');renderGrid();
+    });
+
+    g('modalPJ').addEventListener('click',e=>{if(e.target.id==='modalPJ')closeModal('modalPJ')});
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape')return;
+      if(camOpen())closeCam();else closeModal('modalPJ');
+    });
+    renderGrid();
+  });
+})();
+</script>
+
 </body>
 </html>
