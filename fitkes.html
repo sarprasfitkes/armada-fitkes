@@ -819,7 +819,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     e.preventDefault();
     const jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
     const n=String(Math.max(0,...damageReportsData.map(d=>parseInt(String(d.id).replace(/\D/g,''))||0))+1).padStart(3,'0');
-    damageReportsData.unshift({id:`TIKET-${n}`,reporter:$('laporNama').value,location:$('laporLokasi').value,description:$('laporDeskripsi').value,time:`Baru saja (${jam} WIB)`,status:'Menunggu Penanganan'});
+    damageReportsData.unshift({id:`${n}`,reporter:$('laporNama').value,location:$('laporLokasi').value,description:$('laporDeskripsi').value,time:`Baru saja (${jam} WIB)`,status:'Menunggu Penanganan'});
     refreshAll();closeModal('modalLapor');e.target.reset();
     showToast('Laporan kerusakan berhasil dikirim!','warning');
     $('laporan').scrollIntoView({behavior:'smooth',block:'nearest'});
