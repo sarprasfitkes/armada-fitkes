@@ -153,7 +153,7 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
 </section>
 
 <!-- LAPORAN KERUSAKAN -->
-<section id="laporan" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section id="laporan" class="py-16 max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
   <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
     <div>
       <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-full"><i class="fa-solid fa-file-excel mr-1"></i> Lembar Kerja Laporan Kerusakan</span>
@@ -166,25 +166,28 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:
         <input type="text" id="searchDamageReport" placeholder="Cari tiket, lokasi, pelapor..." class="pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
       </div>
       <button onclick="exportDamageReportsToExcel()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> Download Excel (.xls)</button>
+      <button onclick="loadFromSheet(true)" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 flex items-center gap-2" title="Muat ulang data dari Google Spreadsheet"><i class="fa-solid fa-rotate"></i> Sinkron</button>
+      <a id="btnSheetOpen" href="#" target="_blank" rel="noopener" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 items-center gap-2"><i class="fa-solid fa-table"></i> Buka Spreadsheet</a>
       <button onclick="openModal('modalLapor')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 flex items-center gap-2"><i class="fa-solid fa-plus"></i> Buat Laporan Baru</button>
     </div>
   </div>
   <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
     <div class="bg-slate-100 border-b border-slate-300 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600">
       <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold">fx</span><span>Sheet: <strong class="text-slate-800">LAPORAN_KERUSAKAN_FITKES</strong></span></div>
-      <div class="text-[11px]">Total Baris: <strong id="excelTotalRows" class="text-slate-800">0</strong></div>
+      <div class="text-[11px] flex items-center gap-3"><span id="sheetBadge"></span><span>Total Baris: <strong id="excelTotalRows" class="text-slate-800">0</strong></span></div>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-xs sm:text-sm">
         <thead><tr class="bg-[#e8f0fe] text-slate-800 border-b border-slate-300 select-none uppercase tracking-wider text-xs">
-          <th class="py-2.5 px-3 border-r border-slate-300 text-center bg-slate-200/70 text-slate-500 w-11">#</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">No.</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Nama Pelapor</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Lokasi / Aset</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Deskripsi Kerusakan</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Waktu</th>
-          <th class="py-2.5 px-3.5 border-r border-slate-300 font-bold">Status</th>
-          <th class="py-2.5 px-3.5 font-bold text-center">Aksi Admin</th>
+          <th class="py-2.5 px-3 whitespace-nowrap border-r border-slate-300 text-center bg-slate-200/70 text-slate-500 w-11">#</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">No.</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">Nama Pelapor</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">Jenis Kendaraan</th>
+		  <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">No Polisi</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">Deskripsi Kerusakan</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">Waktu</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap border-r border-slate-300 font-bold">Status</th>
+          <th class="py-2.5 px-3.5 whitespace-nowrap font-bold text-center">Aksi Admin</th>
         </tr></thead>
         <tbody id="damageReportsList" class="divide-y divide-slate-300 bg-white"></tbody>
       </table>
@@ -375,10 +378,11 @@ const DEF_D=[
 {id:'DRV-06 (SIM A Umum)',name:'Bpk. Rudi Hartono',phone:'0811-2200-9988',vehicles:[{name:'Unit Ambulans Siaga Medis',plate:'D 9911 MD'}],status:'Siaga / Standby'}
 ];
 const DEF_R=[
-{id:'001',reporter:'Bpk. Hendra Wijaya',location:'Truk Box Logistik (D 8930 LG)',description:'Lampu sein kiri belakang redup dan perlu penggantian bohlam.',time:'Hari ini, 09:15 WIB',status:'Dalam Proses'},
-{id:'002',reporter:'Ibu Siti Aminah (TU)',location:'AC Ruang Rapat Dekanat FITKES',description:'AC kurang dingin dan mengeluarkan suara berdengung.',time:'Kemarin, 14:20 WIB',status:'Selesai'}
+{id:'001',reporter:'Bpk. Hendra Wijaya',location:'Truk Box Logistik',plate:'D 8930 LG',description:'Lampu sein kiri belakang redup dan perlu penggantian bohlam.',time:'Hari ini, 09:15 WIB',status:'Dalam Proses'},
+{id:'002',reporter:'Ibu Siti Aminah (TU)',location:'AC Ruang Rapat Dekanat FITKES',plate:'-',description:'AC kurang dingin dan mengeluarkan suara berdengung.',time:'Kemarin, 14:20 WIB',status:'Selesai'}
 ];
 let facilitiesData=load(KEY.F,DEF_F), driversData=load(KEY.D,DEF_D), damageReportsData=load(KEY.R,DEF_R);
+damageReportsData.forEach(r=>{if(r.plate===undefined){const m=String(r.location||'').match(/^(.*?)\s*\(([A-Za-z]{1,2}\s?\d{1,4}\s?[A-Za-z]{0,3})\)\s*$/);if(m){r.location=m[1].trim();r.plate=m[2].trim()}else r.plate='-'}});
 isAdminLoggedIn=Boolean(load(KEY.A,false));
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -392,7 +396,51 @@ function syncDropdowns(){
   if([...a.options].some(o=>o.value===va))a.value=va;
   if([...b.options].some(o=>o.value===vb))b.value=vb;
 }
-function resetAllSavedData(){facilitiesData=clone(DEF_F);driversData=clone(DEF_D);damageReportsData=clone(DEF_R);refreshAll();showToast('Seluruh data dikembalikan ke pengaturan awal.')}
+/* ===== SINKRON GOOGLE SPREADSHEET ===== */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbylzZAUVKQdJ5OOZSiPVyOwqQYc2F6Fd_UIRbIuxJX331neJdPPtDvomQg5x8LPvyc/exec';        // tempel URL Web App Apps Script (berakhiran /exec)
+const SHEET_OPEN_URL='';   // opsional: link Google Spreadsheet untuk tombol "Buka Spreadsheet"
+const sheetOn=()=>/^https:\/\/script\.google\.com\//.test(SHEET_URL);
+const rowOut=t=>({id:String(t.id),reporter:t.reporter,location:t.location,plate:t.plate||'-',description:t.description,status:t.status,time:t.time});
+function setSheetBadge(state){
+  const el=$('sheetBadge');if(!el)return;
+  const m={off:['bg-slate-200 text-slate-600','fa-link-slash','Spreadsheet belum disambungkan'],ok:['bg-emerald-100 text-emerald-700','fa-cloud-arrow-up','Tersambung ke Spreadsheet'],err:['bg-amber-100 text-amber-800','fa-triangle-exclamation','Gagal sinkron Spreadsheet']}[state];
+  el.className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-sans font-semibold '+m[0];
+  el.innerHTML='<i class="fa-solid '+m[1]+'"></i> '+m[2];
+}
+const sheetHint=err=>err instanceof SyntaxError?'Respons bukan JSON: URL masih meminta login atau kode Apps Script belum benar.':(err instanceof TypeError?'URL tidak bisa diakses. Deployment harus berakses "Siapa saja" dan memakai URL /exec yang benar.':String((err&&err.message)||err));
+async function sheetPost(payload){
+  if(!sheetOn())return false;
+  try{
+    const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Respon tidak valid');
+    setSheetBadge('ok');return true;
+  }catch(err){
+    console.warn('Sinkron Spreadsheet gagal:',err);setSheetBadge('err');
+    showToast('Tersimpan di browser, gagal ke Spreadsheet. '+sheetHint(err),'warning');return false;
+  }
+}
+const sheetUpsert=(t,oldId)=>sheetPost({action:'upsert',row:rowOut(t),oldId:String(oldId??t.id)});
+const sheetDelete=id=>sheetPost({action:'delete',id:String(id)});
+async function loadFromSheet(manual){
+  if(!sheetOn()){setSheetBadge('off');if(manual)showToast('Spreadsheet belum disambungkan. Isi SHEET_URL di kode.','warning');return}
+  try{
+    const r=await fetch(SHEET_URL+(SHEET_URL.includes('?')?'&':'?')+'t='+Date.now());
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Respon tidak valid');
+    if(!j.rows.length){
+      if(damageReportsData.length)await sheetPost({action:'seed',rows:damageReportsData.map(rowOut)});
+    }else{
+      const num=x=>parseInt(String(x.id).replace(/\D/g,''))||0;
+      damageReportsData=j.rows.map(x=>({...x,plate:x.plate||'-'})).sort((a,b)=>num(b)-num(a));
+      refreshAll();
+    }
+    setSheetBadge('ok');if(manual)showToast('Data dimuat dari Spreadsheet.');
+  }catch(err){
+    console.warn('Muat Spreadsheet gagal:',err);setSheetBadge('err');
+    showToast('Gagal memuat dari Spreadsheet. '+sheetHint(err),'warning');
+  }
+}
+
+function resetAllSavedData(){facilitiesData=clone(DEF_F);driversData=clone(DEF_D);damageReportsData=clone(DEF_R);refreshAll();sheetPost({action:'replaceAll',rows:damageReportsData.map(rowOut)});showToast('Seluruh data dikembalikan ke pengaturan awal.')}
 
 /* ===== TOAST & KONFIRMASI ===== */
 function showToast(msg,type='success'){
@@ -540,9 +588,9 @@ function renderInventory(){
 /* ===== RENDER LAPORAN ===== */
 function renderDamageReports(){
   const q=($('searchDamageReport').value||'').toLowerCase().trim(),tb=$('damageReportsList');
-  const list=damageReportsData.map((item,i)=>({item,i})).filter(({item})=>!q||[item.id,item.reporter,item.location,item.description,item.status].some(x=>String(x||'').toLowerCase().includes(q)));
+  const list=damageReportsData.map((item,i)=>({item,i})).filter(({item})=>!q||[item.id,item.reporter,item.location,item.plate,item.description,item.status].some(x=>String(x||'').toLowerCase().includes(q)));
   $('excelTotalRows').textContent=list.length;
-  if(!list.length){tb.innerHTML='<tr><td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100 text-slate-400">1</td><td colspan="7" class="py-8 px-4 text-center text-slate-500">Tidak ada data laporan yang sesuai.</td></tr>';return}
+  if(!list.length){tb.innerHTML='<tr><td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100 text-slate-400">1</td><td colspan="8" class="py-8 px-4 text-center text-slate-500">Tidak ada data laporan yang sesuai.</td></tr>';return}
   tb.innerHTML=list.map(({item,i},r)=>{
     let bc='bg-amber-50 text-amber-800 border-amber-300',ic='fa-clock';
     if(item.status==='Selesai'){bc='bg-emerald-50 text-emerald-800 border-emerald-300';ic='fa-circle-check'}
@@ -551,11 +599,13 @@ function renderDamageReports(){
       <td class="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-xs bg-slate-100/80 text-slate-500 select-none">${r+1}</td>
       <td class="py-2.5 px-3.5 border-r border-slate-300 font-mono text-xs font-bold whitespace-nowrap">${esc(item.id)}</td>
       <td class="py-2.5 px-3.5 border-r border-slate-300 font-medium whitespace-nowrap">${esc(item.reporter)}</td>
-      <td class="py-2.5 px-3.5 border-r border-slate-300 font-semibold">${esc(item.location)}</td>
-      <td class="py-2.5 px-3.5 border-r border-slate-300 text-slate-700 min-w-[220px]">${esc(item.description)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 font-semibold whitespace-nowrap">${esc(item.location)}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 font-mono text-xs font-bold whitespace-nowrap">${esc(item.plate||'-')}</td>
+      <td class="py-2.5 px-3.5 border-r border-slate-300 text-slate-700 min-w-[320px] max-w-xl">${esc(item.description)}</td>
       <td class="py-2.5 px-3.5 border-r border-slate-300 text-xs text-slate-600 whitespace-nowrap">${esc(item.time)}</td>
       <td class="py-2.5 px-3.5 border-r border-slate-300 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-semibold border inline-flex items-center gap-1.5 ${bc}"><i class="fa-solid ${ic} text-[10px]"></i> ${esc(item.status)}</span></td>
       <td class="py-2.5 px-3.5 text-center whitespace-nowrap">${isAdminLoggedIn?`<div class="inline-flex items-center gap-1.5">
+        <button onclick="openTicketForm(${i})" class="px-2.5 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
         <button onclick="updateTicketStatus(${i},'Dalam Proses')" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Proses</button>
         <button onclick="updateTicketStatus(${i},'Selesai')" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">Selesai</button>
         <button onclick="confirmDelete('t${i}',()=>deleteTicket(${i}))" class="px-2.5 py-1 rounded text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"><i class="fa-solid fa-trash"></i></button></div>`:'<span class="text-xs text-slate-400 italic">Khusus Admin</span>'}</td></tr>`;
@@ -593,7 +643,8 @@ function buildModals(){
   shell('modalLapor','amber','fa-triangle-exclamation','Lapor Kerusakan','Terbuka untuk seluruh civitas FITKES',`
     <form id="formLapor" class="mt-5 space-y-4">
       ${fld('laporNama','Nama Pelapor','placeholder="Masukkan nama Anda"')}
-      ${fld('laporLokasi','Lokasi / Aset Bermasalah','placeholder="Contoh: AC Ruang Kuliah / Mobil D 7104 AB"')}
+      ${fld('laporLokasi','Jenis Kendaraan','placeholder="Contoh: Minibus HiAce / AC Ruang Kuliah"')}
+      <div><label class="lbl">No Polisi <span class="normal-case font-medium text-slate-400">(kosongkan jika bukan kendaraan)</span></label><input type="text" id="laporPlat" class="inp font-mono uppercase" placeholder="Contoh: D 7104 AB"></div>
       <div><label class="lbl">Deskripsi Kerusakan</label><textarea id="laporDeskripsi" rows="3" required placeholder="Jelaskan detail kendala..." class="inp"></textarea></div>
       ${foot('modalLapor','Kirim Laporan','amber')}</form>`)+
   shell('modalDetail','primary','fa-car-side','Detail Armada','Informasi lengkap kendaraan','<div id="detailBody"></div>','max-w-xl')+
@@ -620,6 +671,14 @@ function buildModals(){
       <div><label class="lbl">Status Tugas</label><select id="editDriverStatus" class="inp"><option>Siaga / Standby</option><option>Terjadwal</option><option>Dalam Perjalanan</option></select></div>
       <div><label class="lbl">Kendaraan (Format: Nama (Plat), ...)</label><textarea id="editDriverVehicles" rows="2" required placeholder="Bus Kunjungan (D 7821 AA), Minibus (D 7012 AC)" class="inp"></textarea></div>
       ${foot('modalEditDriver','Simpan Sopir','emerald')}</form>`)+
+  shell('modalEditTicket','indigo','fa-pen-to-square','Edit Laporan Kerusakan','Perubahan tersimpan otomatis',`
+    <form id="formEditTicket" class="mt-5 space-y-4"><input type="hidden" id="editTicketIndex">
+      <div class="grid sm:grid-cols-3 gap-3">${fld('editTicketNo','No. Tiket','class="inp font-mono"')}<div class="sm:col-span-2">${fld('editTicketReporter','Nama Pelapor')}</div></div>
+      <div class="grid sm:grid-cols-2 gap-3">${fld('editTicketLocation','Jenis Kendaraan')}<div><label class="lbl">No Polisi</label><input type="text" id="editTicketPlate" class="inp font-mono uppercase" placeholder="D 7104 AB"></div></div>
+      <div><label class="lbl">Deskripsi Kerusakan</label><textarea id="editTicketDesc" rows="3" required class="inp"></textarea></div>
+      <div class="grid sm:grid-cols-2 gap-3">${fld('editTicketTime','Waktu Laporan')}
+        <div><label class="lbl">Status</label><select id="editTicketStatus" class="inp"><option>Menunggu Penanganan</option><option>Dalam Proses</option><option>Selesai</option></select></div></div>
+      ${foot('modalEditTicket','Simpan Perubahan','indigo')}</form>`)+
   shell('modalLoginAdmin','primary','fa-user-shield','Login Administrator','Masuk untuk mengelola jadwal, sopir, dan laporan',`
     <form id="formLoginAdmin" class="mt-5 space-y-4">
       ${fld('adminUsername','Username Admin','placeholder="admin"')}${fld('adminPassword','Password Admin','placeholder="••••••••"','password')}
@@ -676,10 +735,10 @@ function updateVehicleStatus(id,s){
   if(s==='Standby'){v.departure='-';v.returnTime='-';v.purpose='Siap Tugas Operasional';delete v.departISO;delete v.returnISO}
   refreshAll();showToast(`Status ${v.title} diubah menjadi "${s}".`);
 }
-function updateTicketStatus(i,s){if(!damageReportsData[i])return;damageReportsData[i].status=s;refreshAll();showToast(`Status ${damageReportsData[i].id} menjadi "${s}".`)}
+function updateTicketStatus(i,s){if(!damageReportsData[i])return;damageReportsData[i].status=s;refreshAll();sheetUpsert(damageReportsData[i]);showToast(`Status ${damageReportsData[i].id} menjadi "${s}".`)}
 function deleteVehicle(id){facilitiesData=facilitiesData.filter(f=>f.id!==id);refreshAll();showToast('Armada dihapus.')}
 function deleteDriver(i){driversData.splice(i,1);refreshAll();showToast('Data sopir dihapus.')}
-function deleteTicket(i){damageReportsData.splice(i,1);refreshAll();showToast('Laporan dihapus.')}
+function deleteTicket(i){const id=damageReportsData[i]?.id;damageReportsData.splice(i,1);refreshAll();if(id!==undefined)sheetDelete(id);showToast('Laporan dihapus.')}
 
 function openVehicleForm(id){
   if(!isAdminLoggedIn){openModal('modalLoginAdmin');return}
@@ -697,6 +756,16 @@ function openVehicleForm(id){
   $('editVehicleImageUrl').value=d.image.startsWith('data:')||!it?'':d.image;
   $('editVehicleImagePreview').src=d.image;
   openModal('modalEditVehicle');
+}
+function openTicketForm(i){
+  if(!isAdminLoggedIn){openModal('modalLoginAdmin');return}
+  const t=damageReportsData[i];if(!t)return;
+  $('editTicketIndex').value=i;$('editTicketNo').value=t.id;$('editTicketReporter').value=t.reporter;
+  $('editTicketLocation').value=t.location;$('editTicketPlate').value=(t.plate&&t.plate!=='-')?t.plate:'';$('editTicketDesc').value=t.description;$('editTicketTime').value=t.time;
+  const sel=$('editTicketStatus');
+  if(![...sel.options].some(o=>o.value===t.status))sel.add(new Option(t.status,t.status));
+  sel.value=t.status;
+  openModal('modalEditTicket');
 }
 function openDriverForm(i){
   if(!isAdminLoggedIn){openModal('modalLoginAdmin');return}
@@ -741,12 +810,14 @@ function exportSchedulesToExcel(){downloadXls('Jadwal_Armada_FITKES',['No','Kend
 function exportDriversToExcel(){downloadXls('Data_Sopir_FITKES',['No','ID & Lisensi','Nama','Telepon','Kendaraan','Status'],driversData.map((d,i)=>[i+1,d.id,d.name,d.phone,d.vehicles.map(v=>`${v.name} (${v.plate})`).join('; '),d.status]))}
 function exportDamageReportsToExcel(){
   if(!damageReportsData.length){showToast('Tidak ada data laporan untuk diunduh.','warning');return}
-  downloadXls('Laporan_Kerusakan_FITKES',['No','No. Tiket','Nama Pelapor','Lokasi / Aset','Deskripsi Kerusakan','Waktu Laporan','Status'],damageReportsData.map((d,i)=>[i+1,d.id,d.reporter,d.location,d.description,d.time,d.status]));
+  downloadXls('Laporan_Kerusakan_FITKES',['No','No. Tiket','Nama Pelapor','Jenis Kendaraan / Aset','No Polisi','Deskripsi Kerusakan','Status'],damageReportsData.map((d,i)=>[i+1,d.id,d.reporter,d.location,d.plate||'-',d.description,d.status]));
 }
 
 /* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded',()=>{
   buildModals();buildSlider();syncDropdowns();updateAdminUI();resetTimer();
+  setSheetBadge(sheetOn()?'ok':'off');if(SHEET_OPEN_URL){const a=$('btnSheetOpen');a.href=SHEET_OPEN_URL;a.classList.remove('hidden');a.classList.add('inline-flex')}
+  loadFromSheet(false);
 
   $('nextSlide').onclick=()=>{nextSlide();resetTimer()};
   $('prevSlide').onclick=()=>{prevSlide();resetTimer()};
@@ -819,10 +890,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     e.preventDefault();
     const jam=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
     const n=String(Math.max(0,...damageReportsData.map(d=>parseInt(String(d.id).replace(/\D/g,''))||0))+1).padStart(3,'0');
-    damageReportsData.unshift({id:`${n}`,reporter:$('laporNama').value,location:$('laporLokasi').value,description:$('laporDeskripsi').value,time:`Baru saja (${jam} WIB)`,status:'Menunggu Penanganan'});
+    const newTicket={id:`${n}`,reporter:$('laporNama').value,location:$('laporLokasi').value,plate:$('laporPlat').value.trim().toUpperCase()||'-',description:$('laporDeskripsi').value,time:formatDateTimeID(new Date()),status:'Menunggu Penanganan'};
+    damageReportsData.unshift(newTicket);sheetUpsert(newTicket);
     refreshAll();closeModal('modalLapor');e.target.reset();
     showToast('Laporan kerusakan berhasil dikirim!','warning');
     $('laporan').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+
+  $('formEditTicket').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdminLoggedIn){closeModal('modalEditTicket');openModal('modalLoginAdmin');return}
+    const i=Number($('editTicketIndex').value),t=damageReportsData[i];if(!t)return;const oldId=t.id;
+    t.id=$('editTicketNo').value.trim();t.reporter=$('editTicketReporter').value.trim();
+    t.location=$('editTicketLocation').value.trim();t.plate=$('editTicketPlate').value.trim().toUpperCase()||'-';t.description=$('editTicketDesc').value.trim();
+    t.time=$('editTicketTime').value.trim();t.status=$('editTicketStatus').value;
+    refreshAll();sheetUpsert(t,oldId);closeModal('modalEditTicket');showToast(`Laporan ${t.id} berhasil diperbarui.`);
   });
 
   $('formLoginAdmin').addEventListener('submit',e=>{
@@ -833,12 +915,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     }else showToast('Username atau password salah! Gunakan admin / admin123.','warning');
   });
 
-  ['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(id=>{
+  ['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver','modalEditTicket'].forEach(id=>{
     $(id).addEventListener('click',e=>{if(e.target.id===id)closeModal(id)});
   });
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver'].forEach(closeModal);
+  if(e.key==='Escape')['modalPinjam','modalLapor','modalDetail','modalLoginAdmin','modalEditVehicle','modalEditDriver','modalEditTicket'].forEach(closeModal);
 });
 </script>
 
